@@ -57,7 +57,7 @@ CW2/
 ├── pyproject.toml              依赖与项目元数据
 ├── requirements.txt            遗留清单（见 §5.6，别照它装）
 ├── uv.lock
-├── PROJECT_GUIDE.md            本文件
+├── AGENTS.md                   本文件
 └── .venv/                      Python 依赖（已 gitignore）
 ```
 
@@ -752,7 +752,7 @@ function toArray(v) { var o=[]; if(v && typeof v.length==="number") for(var i=0;
 | 排课表页（时间线页已被 #237 重写）：压缩时间轴 `TimeAxis.js`；短卡片内边距按比例收缩；默认时长改用 `onValueModified` | `Components/editor/TimeAxis.js`、`schedule/ScheduleCourseCard.qml`、`schedule/ScheduleTableView.qml`、`pages/editor/Settings.qml`                                            |
 | 默认主题去掉上游的灰黑描边层；`MarqueeTitle` 支持左对齐                                                              | `Theme/components/Widget.qml`、`Theme/components/MarqueeTitle.qml`                                                                                                           |
 | 「关于」页显示基于的上游版本                                                                                         | `pages/settings/About.qml`                                                                                                                                                   |
-| CI/仓库整理：fork 版 git-cliff、删除 i18n 自动工作流、精简发布工作流、提交本项目指引                                 | `.git-cliff.toml`、`.github/`、`PROJECT_GUIDE.md`                                                                                                                            |
+| CI/仓库整理：fork 版 git-cliff、删除 i18n 自动工作流、精简发布工作流、提交本项目指引                                 | `.git-cliff.toml`、`.github/`、`AGENTS.md`                                                                                                                            |
 
 > 已随上游合入、**不再算 fork 自定义**的功能：主窗口高度 -1px（#213）、
 > 预备铃“Starting soon”文案、小组件拖动实时换位（#229）、
