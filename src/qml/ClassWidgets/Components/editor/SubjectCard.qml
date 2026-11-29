@@ -6,7 +6,7 @@ import ClassWidgets.Components
 import "ColorPalette.js" as ColorPalette
 
 Card {
-    id: subjectClip
+    id: subjectCard
     // 组件本身不依赖外部 GridView 的 id，调用方按自己的单元格尺寸设置 width/height。
     implicitWidth: 248
     implicitHeight: 86
@@ -23,7 +23,7 @@ Card {
 
     // 选择模式下点击切换选中状态，否则打开编辑窗口。
     onClicked: {
-        if (subjectClip.selectionMode)
+        if (subjectCard.selectionMode)
             selectionToggled(subjectId)
         else
             editRequested(
@@ -38,9 +38,9 @@ Card {
         anchors.fill: parent
         z: 1
         color: "transparent"
-        radius: subjectClip.radius
-        border.width: subjectClip.selected || subjectClip.hovered ? 1 : 0
-        border.color: subjectClip.selected ? Colors.proxy.primaryColor
+        radius: subjectCard.radius
+        border.width: subjectCard.selected || subjectCard.hovered ? 1 : 0
+        border.color: subjectCard.selected ? Colors.proxy.primaryColor
                                            : Colors.proxy.controlBorderColor
     }
 
@@ -57,30 +57,30 @@ Card {
         MenuItem {
             icon.name: "ic_fluent_edit_20_regular"
             text: qsTr("Edit")
-            enabled: !subjectClip.selectionMode
-            onTriggered: subjectClip.editRequested(
-                subjectClip.subjectId, subjectClip.subjectNameText, subjectClip.subjectSimplifiedNameText,
-                subjectClip.subjectTeacherText, subjectClip.subjectIcon, subjectClip.subjectColorText,
-                subjectClip.subjectLocationText, subjectClip.subjectIsLocal
+            enabled: !subjectCard.selectionMode
+            onTriggered: subjectCard.editRequested(
+                subjectCard.subjectId, subjectCard.subjectNameText, subjectCard.subjectSimplifiedNameText,
+                subjectCard.subjectTeacherText, subjectCard.subjectIcon, subjectCard.subjectColorText,
+                subjectCard.subjectLocationText, subjectCard.subjectIsLocal
             )
         }
         MenuItem {
             icon.name: "ic_fluent_delete_20_regular"
             text: qsTr("Remove")
-            enabled: !subjectClip.readOnly
-            onTriggered: subjectClip.deleteRequested(subjectClip.subjectId)
+            enabled: !subjectCard.readOnly
+            onTriggered: subjectCard.deleteRequested(subjectCard.subjectId)
         }
     }
 
     // 选择模式的勾选框，覆盖在卡片右上角。
     CheckBox {
         z: 2
-        visible: subjectClip.selectionMode
-        checked: subjectClip.selected
+        visible: subjectCard.selectionMode
+        checked: subjectCard.selected
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.margins: 6
-        onClicked: subjectClip.selectionToggled(subjectClip.subjectId)
+        onClicked: subjectCard.selectionToggled(subjectCard.subjectId)
     }
 
     property string subjectId: modelData.id

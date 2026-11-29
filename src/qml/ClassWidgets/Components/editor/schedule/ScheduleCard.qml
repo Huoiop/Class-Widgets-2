@@ -4,7 +4,7 @@ import QtQuick.Layouts 2.15
 import RinUI
 
 Card {
-    id: clip
+    id: card
     width: 278
     height: 72
     radius: 6
@@ -64,8 +64,8 @@ Card {
             PropertyAnimation {
                 target: indicator
                 property: "y"
-                from: clip.height / 2
-                to: (clip.height - indicator.implicitHeight) / 2
+                from: card.height / 2
+                to: (card.height - indicator.implicitHeight) / 2
                 duration: Utils.animationSpeedMiddle
                 easing.type: Easing.OutQuint
             }
