@@ -183,15 +183,15 @@ ScheduleData { meta, subjects[], days[], overrides[] }
 
 **角色分工**：
 
-| 类                 | 职责                                                              |
-| ------------------ | ----------------------------------------------------------------- |
+| 类                 | 职责                                                                 |
+| ------------------ | -------------------------------------------------------------------- |
 | `ScheduleManager`  | 课表文件的加载/保存/增删改查、只读模式；课表目录 `configs/schedules` |
-| `ScheduleServices` | 纯计算：解析当天的 Timeline、当前/下一条目、状态、进度            |
-| `ScheduleRuntime`  | 每秒刷新，把状态暴露成 QML 属性（见 §3.2）                        |
-| `ScheduleEditor`   | QML 编辑器的门面，**持有的是 manager 的同一个 ScheduleData 对象** |
-| `ClassSwapManager` | 临时换课（见 §3.9）                                               |
-| `ScheduleParser`   | 薄封装：JSON → 校验 version → ScheduleData                        |
-| `convertor/`       | CSES / CW1 / iCalendar(ICS) ↔ CW2 的互转                          |
+| `ScheduleServices` | 纯计算：解析当天的 Timeline、当前/下一条目、状态、进度               |
+| `ScheduleRuntime`  | 每秒刷新，把状态暴露成 QML 属性（见 §3.2）                           |
+| `ScheduleEditor`   | QML 编辑器的门面，**持有的是 manager 的同一个 ScheduleData 对象**    |
+| `ClassSwapManager` | 临时换课（见 §3.9）                                                  |
+| `ScheduleParser`   | 薄封装：JSON → 校验 version → ScheduleData                           |
+| `convertor/`       | CSES / CW1 / iCalendar(ICS) ↔ CW2 的互转                             |
 
 ⚠️ `ScheduleManager.load()` 的异常分支仍有**备份路径拼错**的问题，见 §8.1。
 
@@ -295,15 +295,15 @@ remainingTime{minute,second} / progress / currentStatus / currentSubject / curre
 
 ### 3.9 其它
 
-| 子系统 | 位置                             | 要点                                                                                                                    |
-| ------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 通知   | `core/notification/`             | 4 个等级；provider 制；可同时走系统托盘通知 + 应用内组件 + 音效                                                         |
-| 自动化 | `core/automations/`              | 每秒 tick；`AutoHideTask`（Windows 专用 win32gui，上课/最大化/全屏自动隐藏）、`UpdateCheckTask`、`PlazaUpdateCheckTask` |
-| 崩溃   | `core/crash/`                    | 见 §3.11                                                                                                                |
-| 换课   | `schedule/swapper.py`            | 通过写 `overrides` 实现，记录存 `config.schedule.class_swap`，跨天在启动时清理                                          |
-| 调休   | `config.schedule.reschedule_day` | `{日期: 星期}` 映射，覆盖当天按周几走                                                                                   |
-| 单实例 | `utils/instance_locker.py`       | `QLockFile`，锁文件在 `%TEMP%/ClassWidgets2.lock`                                                                       |
-| 开机自启 | `utils/auto_startup.py`        | 仅 Windows，写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`                                                     |
+| 子系统   | 位置                             | 要点                                                                                                                    |
+| -------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 通知     | `core/notification/`             | 4 个等级；provider 制；可同时走系统托盘通知 + 应用内组件 + 音效                                                         |
+| 自动化   | `core/automations/`              | 每秒 tick；`AutoHideTask`（Windows 专用 win32gui，上课/最大化/全屏自动隐藏）、`UpdateCheckTask`、`PlazaUpdateCheckTask` |
+| 崩溃     | `core/crash/`                    | 见 §3.11                                                                                                                |
+| 换课     | `schedule/swapper.py`            | 通过写 `overrides` 实现，记录存 `config.schedule.class_swap`，跨天在启动时清理                                          |
+| 调休     | `config.schedule.reschedule_day` | `{日期: 星期}` 映射，覆盖当天按周几走                                                                                   |
+| 单实例   | `utils/instance_locker.py`       | `QLockFile`，锁文件在 `%TEMP%/ClassWidgets2.lock`                                                                       |
+| 开机自启 | `utils/auto_startup.py`          | 仅 Windows，写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`                                                     |
 
 ### 3.10 更新器
 
@@ -461,18 +461,18 @@ network.auto_check_updates           默认 false
 
 所有**可写数据**都走 `src/core/storage/directories.py`：
 
-| 常量 | 默认位置 |
-| --- | --- |
-| `WORK_PATH` | `%LOCALAPPDATA%\Class_Widgets_2`（`platformdirs.user_data_path(..., roaming=False)`） |
-| `CONFIGS_PATH` | `<WORK_PATH>/configs` |
-| `SCHEDULES_PATH` | `<WORK_PATH>/configs/schedules` |
-| `PLUGINS_PATH` | `<WORK_PATH>/plugins` |
-| `THEMES_PATH` | `<WORK_PATH>/themes` |
-| `LOGS_PATH` | `<WORK_PATH>/logs` |
-| `CACHE_PATH` | `<WORK_PATH>/cache`（插件缓存在其下 `plugin-cache`） |
-| `TEMP_PATH` | `<WORK_PATH>/temp` |
-| `CUSTOM_AUDIO_PATH` | `<WORK_PATH>/audio` |
-| `RESOURCE_PATH` / `INSTALL_PATH` | 源码运行=项目根；打包后=exe 所在目录 |
+| 常量                             | 默认位置                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------- |
+| `WORK_PATH`                      | `%LOCALAPPDATA%\Class_Widgets_2`（`platformdirs.user_data_path(..., roaming=False)`） |
+| `CONFIGS_PATH`                   | `<WORK_PATH>/configs`                                                                 |
+| `SCHEDULES_PATH`                 | `<WORK_PATH>/configs/schedules`                                                       |
+| `PLUGINS_PATH`                   | `<WORK_PATH>/plugins`                                                                 |
+| `THEMES_PATH`                    | `<WORK_PATH>/themes`                                                                  |
+| `LOGS_PATH`                      | `<WORK_PATH>/logs`                                                                    |
+| `CACHE_PATH`                     | `<WORK_PATH>/cache`（插件缓存在其下 `plugin-cache`）                                  |
+| `TEMP_PATH`                      | `<WORK_PATH>/temp`                                                                    |
+| `CUSTOM_AUDIO_PATH`              | `<WORK_PATH>/audio`                                                                   |
+| `RESOURCE_PATH` / `INSTALL_PATH` | 源码运行=项目根；打包后=exe 所在目录                                                  |
 
 - 如果 `INSTALL_PATH/PORTABLE`（**文件**，不是目录）存在，`WORK_PATH` 改为 `<INSTALL_PATH>/data`
 - 只有版本号恰为 `2.0.0.dev31546377` 时才启用旧布局（数据放在程序目录）。本 fork 的版本不会触发
@@ -694,16 +694,16 @@ function toArray(v) { var o=[]; if(v && typeof v.length==="number") for(var i=0;
 
 ### 6.6 其它零散坑
 
-| 坑                                        | 说明                                                                  |
-| ----------------------------------------- | --------------------------------------------------------------------- |
-| 单实例锁                                  | `%TEMP%/ClassWidgets2.lock`。强杀进程后会残留，重启应用前可能要手动删 |
-| 强制结束进程                              | 会跳过 `cleanup()`（配置保存、锁释放）。优先用应用内退出；配置有 500ms 防抖落盘，损失比过去小 |
-| `dist/` 是旧产物                          | 改了源码后 `dist/` 不会自动更新，容易误以为是新版本                   |
-| `.spec` 现在是源码                        | `ClassWidgets-2.spec` 被显式纳入版本管理，别把它当构建垃圾删掉        |
-| `configs/` / `plugins/` / `data/`         | 都在 `.gitignore` 里，别提交                                          |
-| `logs/`                                   | 已 gitignore；新日志在 `%LOCALAPPDATA%`                               |
-| 主题覆盖                                  | 改 `Theme/components/*` 的接口要同步改 5 套主题的 `Widget.qml`        |
-| QML 上下文                                | 新增窗口记得走 `setup_qml_context`，否则 `Configs`/`AppCentral` 都是 undefined |
+| 坑                                | 说明                                                                                          |
+| --------------------------------- | --------------------------------------------------------------------------------------------- |
+| 单实例锁                          | `%TEMP%/ClassWidgets2.lock`。强杀进程后会残留，重启应用前可能要手动删                         |
+| 强制结束进程                      | 会跳过 `cleanup()`（配置保存、锁释放）。优先用应用内退出；配置有 500ms 防抖落盘，损失比过去小 |
+| `dist/` 是旧产物                  | 改了源码后 `dist/` 不会自动更新，容易误以为是新版本                                           |
+| `.spec` 现在是源码                | `ClassWidgets-2.spec` 被显式纳入版本管理，别把它当构建垃圾删掉                                |
+| `configs/` / `plugins/` / `data/` | 都在 `.gitignore` 里，别提交                                                                  |
+| `logs/`                           | 已 gitignore；新日志在 `%LOCALAPPDATA%`                                                       |
+| 主题覆盖                          | 改 `Theme/components/*` 的接口要同步改 5 套主题的 `Widget.qml`                                |
+| QML 上下文                        | 新增窗口记得走 `setup_qml_context`，否则 `Configs`/`AppCentral` 都是 undefined                |
 
 ---
 
@@ -739,20 +739,20 @@ function toArray(v) { var o=[]; if(v && typeof v.length==="number") for(var i=0;
 
 以 `git diff upstream/main HEAD` 为准（截至本次合并）：
 
-| 功能 | 位置 |
-| --- | --- |
-| 版本号 `2.0.0.huoiop.0927`、版本类型 `branch`、默认更新通道 `huoiop` | `src/__init__.py` |
-| 更新通道「Huoiop 特调」（走 `api.huoiop.cn/updates/check/cw2`） | `core/updater/workers.py`、`pages/settings/Update.qml` |
-| 通道选择不在启动时被重置 | `core/config/manager.py` 的 `_ensure_defaults` |
-| **防挡文字淡化**：PrintWindow + Windows OCR 检测组件下方文字，只淡化被压住的组件；设置 → 互动中可调遮挡透明度 | `core/widgets/text_avoidance.py`、`core/widgets/core.py`、`config/model.py`、`central.py`、`Components/WidgetsLayoutDelegate.qml`、`pages/settings/General/Interactions.qml` |
-| `fully_hide`（完全隐藏，无边缘唤回条）；完全隐藏时点托盘图标直接唤回 | `config/model.py`、`central.py`、`Components/WidgetsContainer.qml` |
-| 小组件编辑：设置/添加弹窗打开期间禁用拖拽排序（上游 PR #233 仅保留此部分） | `Components/WidgetsLayout.qml`、`WidgetsLayoutDelegate.qml`、`WidgetsContainer.qml` |
-| 灵动通知期间临时恢复被隐藏的小组件，通知结束后回到隐藏位 | `widgets/dynamicNotification.qml` |
-| 配置 500ms 防抖落盘；`Configs.set` 支持 QJSValue 数组 | `core/config/manager.py` |
-| 排课表页（时间线页已被 #237 重写）：压缩时间轴 `TimeAxis.js`；短卡片内边距按比例收缩；默认时长改用 `onValueModified` | `Components/editor/TimeAxis.js`、`schedule/ScheduleCourseCard.qml`、`schedule/ScheduleTableView.qml`、`pages/editor/Settings.qml` |
-| 默认主题去掉上游的灰黑描边层；`MarqueeTitle` 支持左对齐 | `Theme/components/Widget.qml`、`Theme/components/MarqueeTitle.qml` |
-| 「关于」页显示基于的上游版本 | `pages/settings/About.qml` |
-| CI/仓库整理：fork 版 git-cliff、删除 i18n 自动工作流、精简发布工作流、提交本项目指引 | `.git-cliff.toml`、`.github/`、`PROJECT_GUIDE.md` |
+| 功能                                                                                                                 | 位置                                                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 版本号 `2.0.0.huoiop.0927`、版本类型 `branch`、默认更新通道 `huoiop`                                                 | `src/__init__.py`                                                                                                                                                            |
+| 更新通道「Huoiop 特调」（走 `api.huoiop.cn/updates/check/cw2`）                                                      | `core/updater/workers.py`、`pages/settings/Update.qml`                                                                                                                       |
+| 通道选择不在启动时被重置                                                                                             | `core/config/manager.py` 的 `_ensure_defaults`                                                                                                                               |
+| **防挡文字淡化**：PrintWindow + Windows OCR 检测组件下方文字，只淡化被压住的组件；设置 → 互动中可调遮挡透明度        | `core/widgets/text_avoidance.py`、`core/widgets/core.py`、`config/model.py`、`central.py`、`Components/WidgetsLayoutDelegate.qml`、`pages/settings/General/Interactions.qml` |
+| `fully_hide`（完全隐藏，无边缘唤回条）；完全隐藏时点托盘图标直接唤回                                                 | `config/model.py`、`central.py`、`Components/WidgetsContainer.qml`                                                                                                           |
+| 小组件编辑：设置/添加弹窗打开期间禁用拖拽排序（上游 PR #233 仅保留此部分）                                           | `Components/WidgetsLayout.qml`、`WidgetsLayoutDelegate.qml`、`WidgetsContainer.qml`                                                                                          |
+| 灵动通知期间临时恢复被隐藏的小组件，通知结束后回到隐藏位                                                             | `widgets/dynamicNotification.qml`                                                                                                                                            |
+| 配置 500ms 防抖落盘；`Configs.set` 支持 QJSValue 数组                                                                | `core/config/manager.py`                                                                                                                                                     |
+| 排课表页（时间线页已被 #237 重写）：压缩时间轴 `TimeAxis.js`；短卡片内边距按比例收缩；默认时长改用 `onValueModified` | `Components/editor/TimeAxis.js`、`schedule/ScheduleCourseCard.qml`、`schedule/ScheduleTableView.qml`、`pages/editor/Settings.qml`                                            |
+| 默认主题去掉上游的灰黑描边层；`MarqueeTitle` 支持左对齐                                                              | `Theme/components/Widget.qml`、`Theme/components/MarqueeTitle.qml`                                                                                                           |
+| 「关于」页显示基于的上游版本                                                                                         | `pages/settings/About.qml`                                                                                                                                                   |
+| CI/仓库整理：fork 版 git-cliff、删除 i18n 自动工作流、精简发布工作流、提交本项目指引                                 | `.git-cliff.toml`、`.github/`、`PROJECT_GUIDE.md`                                                                                                                            |
 
 > 已随上游合入、**不再算 fork 自定义**的功能：主窗口高度 -1px（#213）、
 > 预备铃“Starting soon”文案、小组件拖动实时换位（#229）、
@@ -761,20 +761,20 @@ function toArray(v) { var o=[]; if(v && typeof v.length==="number") for(var i=0;
 
 ### 7.3 远端分支（`github.com/Huoiop/Class-Widgets-2`）
 
-| 分支 | 用途 |
-| --- | --- |
-| `main` | 当前开发主线（上游 + fork 改动） |
-| `pr-course-exempt` | 上游 PR #198（永不自动隐藏功能，已合入上游） |
-| `pr-fully-hide` | 上游 PR #199（完全隐藏，当前 CONFLICTING） |
-| `pr-drag-through-fixes` | 上游 PR #233（弹窗拖拽穿透）；2026-11-25 重建为**只保留小组件部分**，时间线部分按维护者要求删除（#237 已修复），当前 MERGEABLE |
-| `pr-text-avoidance-upstream` | 上游 PR #263（防挡文字淡化，MERGEABLE） |
-| `pr-current-activity-custom-texts` | 上游 PR #232（当前活动组件自定义状态文案，MERGEABLE） |
-| `pr-timeline-preview-edit` | 上游 #234（时间线预览/编辑模式，已合入，后被 #237 取代） |
-| `pr-widget-live-reorder` | 小组件实时换位（已随上游 #229 合入） |
-| `fix/hide-toggle-latency` | 点击隐藏过渡优化（main 已 revert，分支保留备查） |
-| 本地 `backup-before-cleanup` | 编辑器“纯缩放”改动前的备份 |
-| 本地 `backup-before-upstream-20261125` | 合并 2026-11-25 上游前的备份 |
-| 本地 `pr-text-avoidance` | 防挡文字合入 main 前的本地分支 |
+| 分支                                   | 用途                                                                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `main`                                 | 当前开发主线（上游 + fork 改动）                                                                                               |
+| `pr-course-exempt`                     | 上游 PR #198（永不自动隐藏功能，已合入上游）                                                                                   |
+| `pr-fully-hide`                        | 上游 PR #199（完全隐藏，当前 CONFLICTING）                                                                                     |
+| `pr-drag-through-fixes`                | 上游 PR #233（弹窗拖拽穿透）；2026-11-25 重建为**只保留小组件部分**，时间线部分按维护者要求删除（#237 已修复），当前 MERGEABLE |
+| `pr-text-avoidance-upstream`           | 上游 PR #263（防挡文字淡化，MERGEABLE）                                                                                        |
+| `pr-current-activity-custom-texts`     | 上游 PR #232（当前活动组件自定义状态文案，MERGEABLE）                                                                          |
+| `pr-timeline-preview-edit`             | 上游 #234（时间线预览/编辑模式，已合入，后被 #237 取代）                                                                       |
+| `pr-widget-live-reorder`               | 小组件实时换位（已随上游 #229 合入）                                                                                           |
+| `fix/hide-toggle-latency`              | 点击隐藏过渡优化（main 已 revert，分支保留备查）                                                                               |
+| 本地 `backup-before-cleanup`           | 编辑器“纯缩放”改动前的备份                                                                                                     |
+| 本地 `backup-before-upstream-20261125` | 合并 2026-11-25 上游前的备份                                                                                                   |
+| 本地 `pr-text-avoidance`               | 防挡文字合入 main 前的本地分支                                                                                                 |
 
 ⚠️ **提 PR 的限制**：当前用的是**细粒度 PAT**，对别人名下的公开仓库（上游）只有只读权限 → **无法用 API 创建/修改上游的 PR**，只能推分支到 fork，再由用户在网页上开 PR。推 fork 分支本身是通的。
 
