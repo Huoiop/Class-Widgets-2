@@ -2,7 +2,7 @@
 
 > 这份文档的目的是：读完它就能直接开始改代码，不用再从头摸一遍。
 > 内容基于对当前工作副本的实际阅读与运行验证，**已实测的结论会标注**，仅由代码推断的会写“代码路径”。
-> 最后更新：2026-11-25（合并上游 `cbecd22`、新增防挡文字淡化模式之后）
+> 最后更新：2026-11-29（合并上游 `5872b87`、RinUI `Clip`→`Card` 更名之后）
 > 在以后的开发过程中，你可以随时对本文档进行更新，以确保其符合项目的最新状况。
 
 ---
@@ -704,6 +704,7 @@ function toArray(v) { var o=[]; if(v && typeof v.length==="number") for(var i=0;
 | `logs/`                           | 已 gitignore；新日志在 `%LOCALAPPDATA%`                                                       |
 | 主题覆盖                          | 改 `Theme/components/*` 的接口要同步改 5 套主题的 `Widget.qml`                                |
 | QML 上下文                        | 新增窗口记得走 `setup_qml_context`，否则 `Configs`/`AppCentral` 都是 undefined                |
+| RinUI 组件更名                    | 0.5.0 起 `Clip` 改名为 `Card`（`.venv` 里已没有 `Clip`），新写 QML 一律用 `Card`              |
 
 ---
 
@@ -711,6 +712,10 @@ function toArray(v) { var o=[]; if(v && typeof v.length==="number") for(var i=0;
 
 ### 7.1 已合入上游
 
+- `2026-11-29` 合并上游 `main` 至 `5872b87`（合并提交 `516b4bd`），主要变化：
+  - **RinUI 0.5.0 把 `Clip` 组件更名为 `Card`**：全仓库 `Clip {` → `Card {`；本地 `SubjectClip`/`ScheduleClip` 随之更名为 `SubjectCard`/`ScheduleCard`（`qmldir` 与调用点同步）
+  - i18n ts/qm 更新（`zh_CN.qm` 冲突用合并后的 `.ts` 重新 `lrelease`）
+  - ⚠️ 上游提交 `2ea2c41` 删除了 `SubjectClip.qml`/`ScheduleClip.qml`，却**没有提交重命名后的两个新文件**（upstream 树里只有 qmldir 引用，文件缺失）。fork 用本地版本（已经是 `Card` 底座）按新名字补齐；若上游日后补交，下次合并会出现 add/add 冲突，取上游版本即可
 - `2026-11-25` 合并上游 `main` 至 `cbecd22`（合并提交 `8d6a840`），上游带来的主要变化：
   - **RinUI 升级到 0.5.0**（`pyproject.toml` / `requirements.txt`）
   - **时间线编辑器完全重构**（#237）：新 `Timeline*.qml` 组件、缩放与总览、冲突检测、按天撤销/重做
