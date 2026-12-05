@@ -2359,9 +2359,13 @@ Do you want to continue using them, or discard and restore the original schedule
         <translation type="unfinished">お知らせ</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/notificationAndTime/Notification.qml" line="114"/>
         <source>Notification sounds for class and break announcements</source>
-        <translation type="unfinished">授業や休憩のアナウンスの通知音</translation>
+        <translation type="obsolete">授業や休憩のアナウンスの通知音</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/notificationAndTime/Notification.qml" line="114"/>
+        <source>Notification sounds for other announcements</source>
+        <translation>その他のお知らせ通知のサウンド</translation>
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/notificationAndTime/Notification.qml" line="164"/>

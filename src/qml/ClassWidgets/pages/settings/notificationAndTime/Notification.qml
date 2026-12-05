@@ -111,7 +111,7 @@ FluentPage {
                 id: announcementSoundItem
                 property string customSound: UtilsBackend.getGlobalLevelSound(1)
                 title: qsTr("Announcement")
-                description: qsTr("Notification sounds for class and break announcements")
+                description: qsTr("Notification sounds for other announcements")
 
                 Text {
                     Layout.fillWidth: true

@@ -167,15 +167,14 @@ class NotificationService(QObject):
             }
 
             if sound:
-                # 铃铛：该铃铛自定义 > 级别自定义 > 内置铃声
+                # 铃铛独立：该铃铛自定义 > 内置铃声，不受级别自定义影响
                 bell_sounds = getattr(self.config_manager.notifications, 'bell_sounds', {})
                 bell_custom = bell_sounds.get(sound, "")
-                if bell_custom:
-                    sound_file = self._resolve_custom_sound(bell_custom)
-                elif custom_sound:
-                    sound_file = self._resolve_custom_sound(custom_sound)
-                else:
-                    sound_file = str(ASSETS_PATH / "audio" / f"{sound}.wav")
+                sound_file = (
+                    self._resolve_custom_sound(bell_custom)
+                    if bell_custom
+                    else str(ASSETS_PATH / "audio" / f"{sound}.wav")
+                )
             elif custom_sound:
                 sound_file = self._resolve_custom_sound(custom_sound)
             else:

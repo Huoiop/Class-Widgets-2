@@ -2007,8 +2007,8 @@ Do you want to continue using them, or discard and restore the original schedule
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/notificationAndTime/Notification.qml" line="114"/>
-        <source>Notification sounds for class and break announcements</source>
-        <translation type="unfinished"></translation>
+        <source>Notification sounds for other announcements</source>
+        <translation>Notification sounds for other announcements</translation>
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/notificationAndTime/Notification.qml" line="164"/>

@@ -2506,9 +2506,13 @@ Please try again later.</source>
         <translation>通知</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/notificationAndTime/Notification.qml" line="114"/>
         <source>Notification sounds for class and break announcements</source>
-        <translation>日程、活动等变更的实时通知</translation>
+        <translation type="vanished">日程、活动等变更的实时通知</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/notificationAndTime/Notification.qml" line="114"/>
+        <source>Notification sounds for other announcements</source>
+        <translation>其他公告类通知的提示音</translation>
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/notificationAndTime/Notification.qml" line="164"/>
