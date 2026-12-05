@@ -448,13 +448,34 @@ class UtilsBackend(QObject):
         """
         self.notification_service.playNotificationSoundLevel(level)
 
-    @Slot(str, int)
-    def playNotificationSound(self, provider_id, level):
+    @Slot(str, int, str)
+    def playNotificationSound(self, provider_id, level, sound=""):
         """
-        播放通知级别对应的铃声
-        空值代表使用默认，有值代表使用自定义音频文件
+        播放通知铃声
+        sound 非空时播放指定内置音频，否则按级别默认 / 自定义设置
         """
-        self.notification_service.playNotificationSound(provider_id, level)
+        self.notification_service.playNotificationSound(provider_id, level, sound)
+
+    # 上下课铃
+    @Slot(str, result=str)
+    def getBellSound(self, key):
+        """获取指定铃铛的自定义音频（空 = 使用内置铃声）"""
+        return self.notification_service.getBellSound(key)
+
+    @Slot(str, str)
+    def setBellSound(self, key, sound):
+        """设置指定铃铛的自定义音频"""
+        self.notification_service.setBellSound(key, sound)
+
+    @Slot(str)
+    def playBellSound(self, key):
+        """试听指定铃铛"""
+        self.notification_service.playBellSound(key)
+
+    @Slot(str, result=bool)
+    def selectBellSound(self, key):
+        """选择指定铃铛的自定义音频"""
+        return self.notification_service.selectBellSound(key)
 
     @Slot(int, result=str)
     def selectNotificationSound(self, level: int):

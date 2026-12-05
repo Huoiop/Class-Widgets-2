@@ -57,19 +57,16 @@ FluentPage {
             }
 
             SettingItem {
+                id: infoSoundItem
+                property string customSound: UtilsBackend.getGlobalLevelSound(0)
                 title: qsTr("Information")
                 description: qsTr("Notification sounds for general information")
 
                 Text {
                     Layout.fillWidth: true
-                    text: {
-                        let soundPath = UtilsBackend.getGlobalLevelSound(0)
-                        if (soundPath) {
-                            return soundPath.split('/').pop().split('\\').pop() // 获取文件名
-                        } else {
-                            return qsTr("Default sound")
-                        }
-                    }
+                    text: infoSoundItem.customSound
+                        ? infoSoundItem.customSound.split('/').pop().split('\\').pop()
+                        : qsTr("Default sound")
                     horizontalAlignment: Text.AlignRight
                     wrapMode: Text.NoWrap
                     elide: Text.ElideLeft
@@ -77,6 +74,19 @@ FluentPage {
                     color: Colors.proxy.textSecondaryColor
                 }
 
+                ToolButton {
+                    icon.name: "ic_fluent_arrow_reset_20_regular"
+                    flat: true
+                    enabled: infoSoundItem.customSound !== ""
+                    ToolTip {
+                        text: qsTr("Restore default")
+                        visible: parent.hovered
+                    }
+                    onClicked: {
+                        UtilsBackend.setGlobalLevelSound(0, "")
+                        infoSoundItem.customSound = ""
+                    }
+                }
                 ToolButton {
                     icon.name: "ic_fluent_play_20_regular"
                     flat: true
@@ -91,25 +101,23 @@ FluentPage {
                     text: qsTr("Select sound")
                     enabled: !Configs.isKeyLocked("notifications.level_sounds.0")
                     onClicked: {
-                        UtilsBackend.selectNotificationSound(0)
+                        if (UtilsBackend.selectNotificationSound(0))
+                            infoSoundItem.customSound = UtilsBackend.getGlobalLevelSound(0)
                     }
                 }
             }
 
             SettingItem {
+                id: announcementSoundItem
+                property string customSound: UtilsBackend.getGlobalLevelSound(1)
                 title: qsTr("Announcement")
                 description: qsTr("Notification sounds for class and break announcements")
 
                 Text {
                     Layout.fillWidth: true
-                    text: {
-                        let soundPath = UtilsBackend.getGlobalLevelSound(1)
-                        if (soundPath) {
-                            return soundPath.split('/').pop().split('\\').pop() // 获取文件名
-                        } else {
-                            return qsTr("Default sound")
-                        }
-                    }
+                    text: announcementSoundItem.customSound
+                        ? announcementSoundItem.customSound.split('/').pop().split('\\').pop()
+                        : qsTr("Default sound")
                     horizontalAlignment: Text.AlignRight
                     wrapMode: Text.NoWrap
                     elide: Text.ElideLeft
@@ -117,6 +125,19 @@ FluentPage {
                     color: Colors.proxy.textSecondaryColor
                 }
 
+                ToolButton {
+                    icon.name: "ic_fluent_arrow_reset_20_regular"
+                    flat: true
+                    enabled: announcementSoundItem.customSound !== ""
+                    ToolTip {
+                        text: qsTr("Restore default")
+                        visible: parent.hovered
+                    }
+                    onClicked: {
+                        UtilsBackend.setGlobalLevelSound(1, "")
+                        announcementSoundItem.customSound = ""
+                    }
+                }
                 ToolButton {
                     icon.name: "ic_fluent_play_20_regular"
                     ToolTip {
@@ -131,25 +152,23 @@ FluentPage {
                     text: qsTr("Select sound")
                     enabled: !Configs.isKeyLocked("notifications.level_sounds.1")
                     onClicked: {
-                        UtilsBackend.selectNotificationSound(1)
+                        if (UtilsBackend.selectNotificationSound(1))
+                            announcementSoundItem.customSound = UtilsBackend.getGlobalLevelSound(1)
                     }
                 }
             }
 
             SettingItem {
+                id: warningSoundItem
+                property string customSound: UtilsBackend.getGlobalLevelSound(2)
                 title: qsTr("Warning")
                 description: qsTr("Notification sounds for warnings and important alerts")
 
                 Text {
                     Layout.fillWidth: true
-                    text: {
-                        let soundPath = UtilsBackend.getGlobalLevelSound(2)
-                        if (soundPath) {
-                            return soundPath.split('/').pop().split('\\').pop() // 获取文件名
-                        } else {
-                            return qsTr("Default sound")
-                        }
-                    }
+                    text: warningSoundItem.customSound
+                        ? warningSoundItem.customSound.split('/').pop().split('\\').pop()
+                        : qsTr("Default sound")
                     horizontalAlignment: Text.AlignRight
                     wrapMode: Text.NoWrap
                     elide: Text.ElideLeft
@@ -157,6 +176,19 @@ FluentPage {
                     color: Colors.proxy.textSecondaryColor
                 }
 
+                ToolButton {
+                    icon.name: "ic_fluent_arrow_reset_20_regular"
+                    flat: true
+                    enabled: warningSoundItem.customSound !== ""
+                    ToolTip {
+                        text: qsTr("Restore default")
+                        visible: parent.hovered
+                    }
+                    onClicked: {
+                        UtilsBackend.setGlobalLevelSound(2, "")
+                        warningSoundItem.customSound = ""
+                    }
+                }
                 ToolButton {
                     icon.name: "ic_fluent_play_20_regular"
                     ToolTip {
@@ -171,25 +203,23 @@ FluentPage {
                     text: qsTr("Select sound")
                     enabled: !Configs.isKeyLocked("notifications.level_sounds.2")
                     onClicked: {
-                        UtilsBackend.selectNotificationSound(2)
+                        if (UtilsBackend.selectNotificationSound(2))
+                            warningSoundItem.customSound = UtilsBackend.getGlobalLevelSound(2)
                     }
                 }
             }
 
             SettingItem {
+                id: systemSoundItem
+                property string customSound: UtilsBackend.getGlobalLevelSound(3)
                 title: qsTr("System")
                 description: qsTr("Notification sounds for system messages and updates")
 
                 Text {
                     Layout.fillWidth: true
-                    text: {
-                        let soundPath = UtilsBackend.getGlobalLevelSound(3)
-                        if (soundPath) {
-                            return soundPath.split('/').pop().split('\\').pop() // 获取文件名
-                        } else {
-                            return qsTr("Default sound")
-                        }
-                    }
+                    text: systemSoundItem.customSound
+                        ? systemSoundItem.customSound.split('/').pop().split('\\').pop()
+                        : qsTr("Default sound")
                     horizontalAlignment: Text.AlignRight
                     wrapMode: Text.NoWrap
                     elide: Text.ElideLeft
@@ -197,6 +227,19 @@ FluentPage {
                     color: Colors.proxy.textSecondaryColor
                 }
 
+                ToolButton {
+                    icon.name: "ic_fluent_arrow_reset_20_regular"
+                    flat: true
+                    enabled: systemSoundItem.customSound !== ""
+                    ToolTip {
+                        text: qsTr("Restore default")
+                        visible: parent.hovered
+                    }
+                    onClicked: {
+                        UtilsBackend.setGlobalLevelSound(3, "")
+                        systemSoundItem.customSound = ""
+                    }
+                }
                 ToolButton {
                     icon.name: "ic_fluent_play_20_regular"
                     ToolTip {
@@ -211,7 +254,161 @@ FluentPage {
                     text: qsTr("Select sound")
                     enabled: !Configs.isKeyLocked("notifications.level_sounds.3")
                     onClicked: {
-                        UtilsBackend.selectNotificationSound(3)
+                        if (UtilsBackend.selectNotificationSound(3))
+                            systemSoundItem.customSound = UtilsBackend.getGlobalLevelSound(3)
+                    }
+                }
+            }
+
+            SettingItem {
+                id: attendClassBell
+                property string customSound: UtilsBackend.getBellSound("attend_class")
+                title: qsTr("Class start bell")
+                description: qsTr("Sound played when a class starts")
+
+                Text {
+                    Layout.fillWidth: true
+                    text: attendClassBell.customSound
+                        ? attendClassBell.customSound.split('/').pop().split('\\').pop()
+                        : qsTr("Default sound")
+                    horizontalAlignment: Text.AlignRight
+                    wrapMode: Text.NoWrap
+                    elide: Text.ElideLeft
+                    typography: Typography.Caption
+                    color: Colors.proxy.textSecondaryColor
+                }
+
+                ToolButton {
+                    icon.name: "ic_fluent_arrow_reset_20_regular"
+                    flat: true
+                    enabled: attendClassBell.customSound !== ""
+                    ToolTip {
+                        text: qsTr("Restore default")
+                        visible: parent.hovered
+                    }
+                    onClicked: {
+                        UtilsBackend.setBellSound("attend_class", "")
+                        attendClassBell.customSound = ""
+                    }
+                }
+                ToolButton {
+                    icon.name: "ic_fluent_play_20_regular"
+                    flat: true
+                    ToolTip {
+                        text: qsTr("Play sound")
+                        visible: parent.hovered
+                    }
+                    onClicked: UtilsBackend.playBellSound("attend_class")
+                }
+                Button {
+                    icon.name: "ic_fluent_folder_open_20_regular"
+                    text: qsTr("Select sound")
+                    enabled: !Configs.isKeyLocked("notifications.bell_sounds.attend_class")
+                    onClicked: {
+                        if (UtilsBackend.selectBellSound("attend_class"))
+                            attendClassBell.customSound = UtilsBackend.getBellSound("attend_class")
+                    }
+                }
+            }
+
+            SettingItem {
+                id: finishClassBell
+                property string customSound: UtilsBackend.getBellSound("finish_class")
+                title: qsTr("Class end bell")
+                description: qsTr("Sound played when a class ends")
+
+                Text {
+                    Layout.fillWidth: true
+                    text: finishClassBell.customSound
+                        ? finishClassBell.customSound.split('/').pop().split('\\').pop()
+                        : qsTr("Default sound")
+                    horizontalAlignment: Text.AlignRight
+                    wrapMode: Text.NoWrap
+                    elide: Text.ElideLeft
+                    typography: Typography.Caption
+                    color: Colors.proxy.textSecondaryColor
+                }
+
+                ToolButton {
+                    icon.name: "ic_fluent_arrow_reset_20_regular"
+                    flat: true
+                    enabled: finishClassBell.customSound !== ""
+                    ToolTip {
+                        text: qsTr("Restore default")
+                        visible: parent.hovered
+                    }
+                    onClicked: {
+                        UtilsBackend.setBellSound("finish_class", "")
+                        finishClassBell.customSound = ""
+                    }
+                }
+                ToolButton {
+                    icon.name: "ic_fluent_play_20_regular"
+                    flat: true
+                    ToolTip {
+                        text: qsTr("Play sound")
+                        visible: parent.hovered
+                    }
+                    onClicked: UtilsBackend.playBellSound("finish_class")
+                }
+                Button {
+                    icon.name: "ic_fluent_folder_open_20_regular"
+                    text: qsTr("Select sound")
+                    enabled: !Configs.isKeyLocked("notifications.bell_sounds.finish_class")
+                    onClicked: {
+                        if (UtilsBackend.selectBellSound("finish_class"))
+                            finishClassBell.customSound = UtilsBackend.getBellSound("finish_class")
+                    }
+                }
+            }
+
+            SettingItem {
+                id: prepareClassBell
+                property string customSound: UtilsBackend.getBellSound("prepare_class")
+                title: qsTr("Preparation bell")
+                description: qsTr("Sound played before a class starts")
+
+                Text {
+                    Layout.fillWidth: true
+                    text: prepareClassBell.customSound
+                        ? prepareClassBell.customSound.split('/').pop().split('\\').pop()
+                        : qsTr("Default sound")
+                    horizontalAlignment: Text.AlignRight
+                    wrapMode: Text.NoWrap
+                    elide: Text.ElideLeft
+                    typography: Typography.Caption
+                    color: Colors.proxy.textSecondaryColor
+                }
+
+                ToolButton {
+                    icon.name: "ic_fluent_arrow_reset_20_regular"
+                    flat: true
+                    enabled: prepareClassBell.customSound !== ""
+                    ToolTip {
+                        text: qsTr("Restore default")
+                        visible: parent.hovered
+                    }
+                    onClicked: {
+                        UtilsBackend.setBellSound("prepare_class", "")
+                        prepareClassBell.customSound = ""
+                    }
+                }
+                ToolButton {
+                    icon.name: "ic_fluent_play_20_regular"
+                    flat: true
+                    ToolTip {
+                        text: qsTr("Play sound")
+                        visible: parent.hovered
+                    }
+                    onClicked: UtilsBackend.playBellSound("prepare_class")
+                }
+                Button {
+                    icon.name: "ic_fluent_folder_open_20_regular"
+                    text: qsTr("Select sound")
+                    enabled: !Configs.isKeyLocked("notifications.bell_sounds.prepare_class")
+                    onClicked: {
+                        if (UtilsBackend.selectBellSound("prepare_class"))
+                            prepareClassBell.customSound = UtilsBackend.getBellSound("prepare_class")
                     }
                 }
             }

@@ -269,6 +269,13 @@ class NotificationsConfig(ConfigBaseModel):
         3: ""      # SYSTEM - 系统音
     })
 
+    # 上课 / 下课 / 预备铃的自定义音频（空 = 使用内置铃声）
+    bell_sounds: dict[str, str] = Field(default_factory=lambda: {
+        "attend_class": "",
+        "finish_class": "",
+        "prepare_class": ""
+    })
+
     class Config:
         extra = Extra.allow
         validate_assignment = True

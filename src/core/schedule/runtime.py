@@ -301,6 +301,7 @@ class ScheduleRuntime(QObject):
 
     def _update_notify(self) -> None:
         if self.previous_entry != self.current_entry:
+            previous_entry = self.previous_entry
             self.previous_entry = self.current_entry
             status = self.current_status.value
             
@@ -413,6 +414,13 @@ class ScheduleRuntime(QObject):
                 title = QCoreApplication.translate("ScheduleRuntime", "Status Changed")
                 message = QCoreApplication.translate("ScheduleRuntime", "Current status: {}").format(status)
             
+            # 上课铃 / 下课铃：上课用上课铃；上一节是课程且已结束时用下课铃
+            bell_sound = ""
+            if status == EntryType.CLASS.value:
+                bell_sound = "attend_class"
+            elif previous_entry is not None and previous_entry.type == EntryType.CLASS:
+                bell_sound = "finish_class"
+
             try:
                 # Choose appropriate notification provider based on status
                 if status == EntryType.CLASS.value:
@@ -437,8 +445,8 @@ class ScheduleRuntime(QObject):
                     )
                     
                     cfg = provider.get_config()
-                    provider.manager.dispatch(data, cfg)
-                
+                    provider.manager.dispatch(data, cfg, sound=bell_sound)
+
             except Exception as e:
                 logger.error(f"Failed to dispatch status notification: {e}")
 
@@ -490,7 +498,7 @@ class ScheduleRuntime(QObject):
                         )
                         
                         cfg = self.preparation_bell_provider.get_config()
-                        self.preparation_bell_provider.manager.dispatch(data, cfg)
+                        self.preparation_bell_provider.manager.dispatch(data, cfg, sound="prepare_class")
                     
             except (ValueError, AttributeError, TypeError, IndexError) as e:
                 logger.warning(f"Error preparing preparation bell notification: {e}")

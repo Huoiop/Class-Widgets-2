@@ -9,7 +9,7 @@ from loguru import logger
 
 from src.core.storage.directories import ASSETS_PATH, CUSTOM_AUDIO_PATH
 
-from .model import NotificationProviderConfig
+from .model import NotificationLevel, NotificationProviderConfig
 
 if TYPE_CHECKING:
     from src.core.notification.manager import NotificationManager
@@ -68,6 +68,7 @@ class NotificationService(QObject):
         if not hasattr(self.config_manager.notifications, 'level_sounds'):
             self.config_manager.notifications.level_sounds = {}
         self.config_manager.notifications.level_sounds[level] = sound
+        self.config_manager.configChanged.emit()
         logger.debug(f"Set sound for level {level}: {sound}")
 
     @Slot(int, result=str)
@@ -145,9 +146,9 @@ class NotificationService(QObject):
         """播放指定级别的通知声音（使用全局配置）"""
         self.playNotificationSound("global", level)
 
-    @Slot(str, int)
-    def playNotificationSound(self, provider_id: str, level: int) -> None:
-        """播放通知级别对应的铃声"""
+    @Slot(str, int, str)
+    def playNotificationSound(self, provider_id: str, level: int, sound: str = "") -> None:
+        """播放通知铃声。sound 非空时表示上课/下课/预备铃的键名，优先使用该铃铛的自定义音频"""
         try:
             if not self.getNotificationsEnabled():
                 return
@@ -164,17 +165,21 @@ class NotificationService(QObject):
                 2: "warning.wav",   # WARNING级别
                 3: "system.wav",    # SYSTEM级别
             }
-            audio_filename = level_audio_mapping.get(level, "info.wav")
 
-            # 如果配置了自定义声音文件路径，使用自定义路径
-            if custom_sound:
-                sound_path = Path(custom_sound)
-                if sound_path.is_absolute():
-                    sound_file = str(sound_path)
+            if sound:
+                # 铃铛：该铃铛自定义 > 级别自定义 > 内置铃声
+                bell_sounds = getattr(self.config_manager.notifications, 'bell_sounds', {})
+                bell_custom = bell_sounds.get(sound, "")
+                if bell_custom:
+                    sound_file = self._resolve_custom_sound(bell_custom)
+                elif custom_sound:
+                    sound_file = self._resolve_custom_sound(custom_sound)
                 else:
-                    user_audio = CUSTOM_AUDIO_PATH / sound_path
-                    sound_file = str(user_audio if user_audio.is_file() else ASSETS_PATH / "audio" / sound_path)
+                    sound_file = str(ASSETS_PATH / "audio" / f"{sound}.wav")
+            elif custom_sound:
+                sound_file = self._resolve_custom_sound(custom_sound)
             else:
+                audio_filename = level_audio_mapping.get(level, "info.wav")
                 sound_file = str(ASSETS_PATH / "audio" / audio_filename)
 
             # 检查声音文件是否存在
@@ -182,8 +187,8 @@ class NotificationService(QObject):
                 return
 
             # 使用Qt的QSoundEffect播放声音
-            # 创建唯一的键来标识不同的声音效果
-            effect_key = f"{provider_id}_{level}"
+            # 同一 provider/level 可能播放不同铃声，按具体文件区分缓存
+            effect_key = f"{provider_id}_{level}_{Path(sound_file).name}"
             
             # 获取或创建声音效果对象
             if effect_key not in self._sound_effects:
@@ -205,41 +210,86 @@ class NotificationService(QObject):
         except Exception as e:
             logger.error(f"Failed to play notification sound for provider {provider_id}, level {level}: {e}")
 
+    @staticmethod
+    def _resolve_custom_sound(value: str) -> str:
+        """解析自定义音频路径：绝对路径直接使用，相对路径优先用户音频目录"""
+        sound_path = Path(value)
+        if sound_path.is_absolute():
+            return str(sound_path)
+        user_audio = CUSTOM_AUDIO_PATH / sound_path
+        return str(user_audio if user_audio.is_file() else ASSETS_PATH / "audio" / sound_path)
+
+    # === 上下课铃设置 ===
+    @Slot(str, result=str)
+    def getBellSound(self, key: str) -> str:
+        """获取指定铃铛的自定义音频（空 = 使用内置铃声）"""
+        bell_sounds = getattr(self.config_manager.notifications, 'bell_sounds', {})
+        return bell_sounds.get(key, "")
+
+    @Slot(str, str)
+    def setBellSound(self, key: str, sound: str) -> None:
+        """设置指定铃铛的自定义音频"""
+        if not hasattr(self.config_manager.notifications, 'bell_sounds'):
+            self.config_manager.notifications.bell_sounds = {}
+        self.config_manager.notifications.bell_sounds[key] = sound
+        self.config_manager.configChanged.emit()
+
+    @Slot(str)
+    def playBellSound(self, key: str) -> None:
+        """试听指定铃铛（与上下课时实际播放的铃声一致）"""
+        self.playNotificationSound("global", NotificationLevel.ANNOUNCEMENT, key)
+
+    @Slot(str, result=bool)
+    def selectBellSound(self, key: str) -> bool:
+        """选择并设置指定铃铛的自定义音频"""
+        relative_path = self._select_and_copy_sound()
+        if not relative_path:
+            return False
+        self.setBellSound(key, relative_path)
+        return True
+
     @Slot(int, result=bool)
     def selectNotificationSound(self, level: int) -> bool:
         """选择并设置通知声音文件"""
+        relative_path = self._select_and_copy_sound()
+        if not relative_path:
+            return False
+        self.setLevelSound(level, relative_path)
+        return True
+
+    def _select_and_copy_sound(self) -> str:
+        """打开文件选择器，把选中音频复制到用户音频目录并返回相对路径（失败返回空串）"""
         try:
             from PySide6.QtWidgets import QFileDialog
-            
+            import shutil
+
             dialog = QFileDialog()
             dialog.setFileMode(QFileDialog.FileMode.ExistingFile)
             dialog.setNameFilter("Audio Files (*.wav *.mp3 *.ogg)")
             dialog.setWindowTitle("Select Notification Sound")
-            
-            if dialog.exec() == QFileDialog.DialogCode.Accepted:
-                selected_files = dialog.selectedFiles()
-                if selected_files:
-                    source_path = Path(selected_files[0])
-                    CUSTOM_AUDIO_PATH.mkdir(parents=True, exist_ok=True)
-                    target_path = CUSTOM_AUDIO_PATH / source_path.name
-                    if source_path.resolve() != target_path.resolve():
-                        suffix = 1
-                        while target_path.exists() or target_path.is_symlink():
-                            target_path = CUSTOM_AUDIO_PATH / f"{source_path.stem}-{suffix}{source_path.suffix}"
-                            suffix += 1
 
-                    # Keep user-selected sounds separate from bundled assets.
-                    import shutil
-                    if source_path.resolve() != target_path.resolve():
-                        shutil.copy2(source_path, target_path)
+            if dialog.exec() != QFileDialog.DialogCode.Accepted:
+                return ""
+            selected_files = dialog.selectedFiles()
+            if not selected_files:
+                return ""
 
-                    # Preserve the existing relative-path configuration format.
-                    relative_path = target_path.relative_to(CUSTOM_AUDIO_PATH)
-                    self.setLevelSound(level, str(relative_path))
-                    logger.debug(f"Copied notification sound from {source_path} to {target_path}, saved as relative path: {relative_path}")
-                    return True
-            return False
-            
+            source_path = Path(selected_files[0])
+            CUSTOM_AUDIO_PATH.mkdir(parents=True, exist_ok=True)
+            target_path = CUSTOM_AUDIO_PATH / source_path.name
+            if source_path.resolve() != target_path.resolve():
+                suffix = 1
+                while target_path.exists() or target_path.is_symlink():
+                    target_path = CUSTOM_AUDIO_PATH / f"{source_path.stem}-{suffix}{source_path.suffix}"
+                    suffix += 1
+                # Keep user-selected sounds separate from bundled assets.
+                shutil.copy2(source_path, target_path)
+
+            # Preserve the existing relative-path configuration format.
+            relative_path = target_path.relative_to(CUSTOM_AUDIO_PATH)
+            logger.debug(f"Copied notification sound from {source_path} to {target_path}, saved as relative path: {relative_path}")
+            return str(relative_path)
+
         except Exception as e:
             logger.error(f"Failed to select and copy notification sound: {e}")
-            return False
+            return ""
