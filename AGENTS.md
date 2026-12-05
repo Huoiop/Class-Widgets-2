@@ -770,7 +770,8 @@ function toArray(v) { var o=[]; if(v && typeof v.length==="number") for(var i=0;
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `main`                                 | 当前开发主线（上游 + fork 改动）                                                                                               |
 | `pr-course-exempt`                     | 上游 PR #198（永不自动隐藏功能，已合入上游）                                                                                   |
-| `pr-fully-hide`                        | 上游 PR #199（完全隐藏，当前 CONFLICTING）                                                                                     |
+| `fix/fully-hide`                       | 补全完全隐藏选项的实现（UI 已随 #198 误入上游），重新基于 `upstream/main`（替代已关闭的 PR #199，待新开 PR）                   |
+| `fix/config-qjsvalue`                  | 修复 #198 引入的 QJSValue 数组保存崩溃（待新开 PR）                                                                           |
 | `pr-drag-through-fixes`                | 上游 PR #233（弹窗拖拽穿透）；2026-11-25 重建为**只保留小组件部分**，时间线部分按维护者要求删除（#237 已修复），当前 MERGEABLE |
 | `pr-text-avoidance-upstream`           | 上游 PR #263（防挡文字淡化，MERGEABLE）                                                                                        |
 | `pr-current-activity-custom-texts`     | 上游 PR #232（当前活动组件自定义状态文案，MERGEABLE）                                                                          |
@@ -819,7 +820,11 @@ function toArray(v) { var o=[]; if(v && typeof v.length==="number") for(var i=0;
 4. **验证要实测**，不要只看代码 —— QML 改动尽量用实例化/截图验证；改完 Python 至少 `py_compile`
 5. **改动范围要克制** —— 用户多次强调“只做要求的事”，不要顺手重构无关代码
 6. **提 PR 到上游需要用户手动创建**（原因见 §7.3），GitHub 的 “Sync fork / 丢弃提交”按钮**不要点**（会抹掉自定义提交）
-7. **拉上游后先看依赖** —— `pyproject.toml` 新增依赖（如 `platformdirs`）要装进 `.venv`，否则启动即 ImportError
+7. **提 PR 前务必基于官方仓库最新的 `main` 开分支**，并且**只包含与该 PR 功能相关的代码**。
+   fork 的 `main` 夹带大量自定义功能，基于它切分支会把 PR 里没提到的代码一起带进上游
+   （#198 就这样在不知情的情况下夹带了「完全隐藏」的 UI，导致上游该功能崩溃）。
+   提交前用 `git diff upstream/main` 自查改动范围，无关文件一律不要带上。
+8. **拉上游后先看依赖** —— `pyproject.toml` 新增依赖（如 `platformdirs`）要装进 `.venv`，否则启动即 ImportError
 
 ---
 
