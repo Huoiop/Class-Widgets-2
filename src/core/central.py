@@ -578,10 +578,9 @@ class AppCentral(QObject):  # Class Widgets 的中枢
             and not floating
             and not self.configs.isKeyLocked("interactions.hide.state")
         ):
-            # 完全隐藏状态下，小组件没有可见的唤回入口：单击托盘图标直接唤回，
-            # 不再弹出快捷面板。
+            # 完全隐藏状态下小组件没有可见的唤回入口：单击托盘图标先恢复显示，
+            # 同时照常打开快捷面板。
             hide.state = False
-            return
         self.togglePanel.emit(pos)
 
     @Slot()
