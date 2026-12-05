@@ -271,7 +271,7 @@ remainingTime{minute,second} / progress / currentStatus / currentSubject / curre
 - **启用插件 ≠ 显示组件**：组件还要单独“添加”到桌面（右键 → 编辑小组件界面 → 添加）
 - 内置 6 个（来自 `src/plugins/cw_widgets`）：`currentActivity`、`time`、`eventCountdown`、`upcomingActivities`、`dynamicNotification`、`customText`
 - 编辑模式下拖动小组件会**实时换位**（上游 #229，已合入）
-- **防挡文字淡化（fork，2026-11）**：`TextAvoidanceDetector`（`core/widgets/text_avoidance.py`）用 `PrintWindow` 抓取前台窗口缩略图，再用 Windows OCR 判断小组件矩形下是否有文字，**只淡化被压住的组件**，指针悬停时恢复不透明度。配置为 `interactions.hide.text_avoid` / `text_avoid_opacity`；QML 通过上下文属性 `TextAvoidance` 读取 `occludedWidgets`。`WidgetsWindow` 在计算点击 mask 时同步发布各组件的屏幕矩形
+- **防挡文字淡化（fork，2026-11）**：`TextAvoidanceDetector`（`core/widgets/text_avoidance.py`）用 `PrintWindow` 抓取前台窗口缩略图，再用 Windows OCR 判断小组件矩形下是否有文字，**只淡化被压住的组件**，指针悬停时恢复不透明度。OCR 裁剪区**横向取整个窗口宽度**、纵向在组件矩形外按尺寸外扩（Windows OCR 对从行中间截断的文字经常整行识别失败）；是否遮挡按**文字词包围盒与组件矩形的重叠面积**折算，单个汉字被盖住一半也会触发，长单词仅擦到几像素不会。组件归属的窗口按 **Z 序下可见面积最大**选择（扣除被更高层窗口遮住的部分），不要求多数采样点落在窗口内。配置为 `interactions.hide.text_avoid` / `text_avoid_opacity` / `text_avoid_click_through`（点击透传：指针落在淡化组件上时整窗 `WindowTransparentForInput`，点击落到下方窗口，且淡化组件悬停不再恢复不透明度）；QML 通过上下文属性 `TextAvoidance` 读取 `occludedWidgets`。`WidgetsWindow` 在计算点击 mask 时同步发布各组件的屏幕矩形
 - 该检测**仅在小组件可见时运行**（自动隐藏状态下不发布矩形、不扫描）；WinRT OCR 首次启用时才导入，未启用不加载、不起线程；仅 Windows。透明悬浮层会跳过；`PrintWindow` 返回黑屏的应用会漏判（不会误判）
 
 ### 3.7 窗口（`src/core/windows/`、`src/core/widgets/core.py`）
@@ -452,6 +452,7 @@ fork 特有：
 interactions.hide.fully_hide         完全隐藏（不在屏幕边缘留唤回小条）
 interactions.hide.text_avoid         防挡文字淡化开关（仅 Windows；依赖 WinRT OCR）
 interactions.hide.text_avoid_opacity 被文字遮挡时的不透明度（默认 0.35，范围 0.05–0.9）
+interactions.hide.text_avoid_click_through 淡化组件点击透传（指针在其上时窗口忽略输入）
 interactions.hide.no_hide_subjects   永不自动隐藏的课程名称（对所有隐藏触发条件生效）
 app.channel                          用户选择持久化，不再被启动重置
 network.auto_check_updates           默认 false
@@ -749,7 +750,7 @@ function toArray(v) { var o=[]; if(v && typeof v.length==="number") for(var i=0;
 | 版本号 `2.0.0.huoiop.0927`、版本类型 `branch`、默认更新通道 `huoiop`                                                 | `src/__init__.py`                                                                                                                                                            |
 | 更新通道「Huoiop 特调」（走 `api.huoiop.cn/updates/check/cw2`）                                                      | `core/updater/workers.py`、`pages/settings/Update.qml`                                                                                                                       |
 | 通道选择不在启动时被重置                                                                                             | `core/config/manager.py` 的 `_ensure_defaults`                                                                                                                               |
-| **防挡文字淡化**：PrintWindow + Windows OCR 检测组件下方文字，只淡化被压住的组件；设置 → 互动中可调遮挡透明度        | `core/widgets/text_avoidance.py`、`core/widgets/core.py`、`config/model.py`、`central.py`、`Components/WidgetsLayoutDelegate.qml`、`pages/settings/General/Interactions.qml` |
+| **防挡文字淡化**：PrintWindow + Windows OCR 检测组件下方文字，只淡化被压住的组件；设置 → 互动中可调遮挡透明度、开启点击透传        | `core/widgets/text_avoidance.py`、`core/widgets/core.py`、`config/model.py`、`central.py`、`Components/WidgetsLayoutDelegate.qml`、`pages/settings/General/Interactions.qml` |
 | `fully_hide`（完全隐藏，无边缘唤回条）；完全隐藏时点托盘图标同时唤回并弹出快捷面板                                     | `config/model.py`、`central.py`、`Components/WidgetsContainer.qml`                                                                                                           |
 | 小组件编辑：设置/添加弹窗打开期间禁用拖拽排序（上游 PR #233 仅保留此部分）                                           | `Components/WidgetsLayout.qml`、`WidgetsLayoutDelegate.qml`、`WidgetsContainer.qml`                                                                                          |
 | 灵动通知期间临时恢复被隐藏的小组件，通知结束后回到隐藏位                                                             | `widgets/dynamicNotification.qml`                                                                                                                                            |
