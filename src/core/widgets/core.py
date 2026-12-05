@@ -27,6 +27,8 @@ class WidgetsWindow(ReleasableWindow, QObject):
         self.engine.addImportPath(CW_PATH)
         self.qml_main_path = Path(QML_PATH / "MainInterface.qml")
         self.interactive_rect = QRegion()
+        # 被文字淡化、且开启点击透传的组件区域（场景坐标）
+        self._click_through_rect = QRegion()
         self._mask_update_pending = False
         self._qml_ready = False
         
@@ -227,6 +229,7 @@ class WidgetsWindow(ReleasableWindow, QObject):
     def _apply_empty_mask(self):
         """Keep a failed or incomplete QML load from exposing the full window."""
         self.interactive_rect = QRegion()
+        self._click_through_rect = QRegion()
         if self.root_window:
             self.root_window.setMask(QRegion(QRect(0, 0, 1, 1)))
         self._update_text_avoidance_rects({})
@@ -257,9 +260,28 @@ class WidgetsWindow(ReleasableWindow, QObject):
         edit_mode = widgets_loader.property("editMode") or False
         if menu_show or edit_mode:
             self.interactive_rect = QRegion()
+            self._click_through_rect = QRegion()
             self.root_window.setMask(QRegion())
             self._update_text_avoidance_rects({})
             return
+
+        # 淡化组件点击透传：把当前被文字遮住、且开关打开的组件矩形单独收集起来。
+        click_through_enabled = False
+        occluded_widgets: dict = {}
+        detector = getattr(self.app_central, "text_avoidance", None)
+        try:
+            hide_cfg = self.app_central.configs.interactions.hide
+            click_through_enabled = bool(hide_cfg.text_avoid) and bool(
+                hide_cfg.text_avoid_click_through
+            )
+        except Exception:  # noqa: BLE001
+            pass
+        if click_through_enabled and detector is not None:
+            try:
+                occluded_widgets = detector.occludedWidgets or {}
+            except Exception:  # noqa: BLE001
+                occluded_widgets = {}
+        click_through_rect = QRegion()
 
         # 小组件在 WidgetsLayout（水平 ListView）中。ListView 会把 delegate 挂到自己的
         # contentItem 下，层级不固定，因此递归搜查带 widgetIndex 属性的项。
@@ -289,6 +311,10 @@ class WidgetsWindow(ReleasableWindow, QObject):
                 mask = mask.united(QRegion(rect))
                 if instance_id:
                     text_avoid_rects[instance_id] = rect
+                    if click_through_enabled and occluded_widgets.get(instance_id):
+                        click_through_rect = click_through_rect.united(
+                            QRegion(rect)
+                        )
 
             # 兜底：若遍历未找到任何 delegate（例如 QML 层级变动），
             # 退化为使用容器自身几何。否则 mask 会是空的，
@@ -318,6 +344,7 @@ class WidgetsWindow(ReleasableWindow, QObject):
                 mask = mask.united(QRegion(rect))
 
         self.interactive_rect = mask
+        self._click_through_rect = click_through_rect
         if mask.isEmpty():
             # setMask(QRegion()) clears the native mask, which makes the
             # full-screen transparent window cover the entire desktop. Keep a
@@ -371,7 +398,28 @@ class WidgetsWindow(ReleasableWindow, QObject):
             logger.debug("Text avoidance: failed to publish widget rects: {}", exc)
             detector.set_widget_rects({})
 
+    def _update_click_through(self):
+        """指针落在被淡化的组件上时，让窗口整体忽略输入，点击传给下方窗口。"""
+        if not self.root_window:
+            return
+        try:
+            hide_cfg = self.app_central.configs.interactions.hide
+            enabled = bool(hide_cfg.text_avoid) and bool(
+                hide_cfg.text_avoid_click_through
+            )
+        except Exception:  # noqa: BLE001
+            enabled = False
+        want = False
+        if enabled and not self._click_through_rect.isEmpty():
+            local_pos = self.root_window.mapFromGlobal(QCursor.pos())
+            want = self._click_through_rect.contains(local_pos)
+        # 直接比较 QML 属性：主题重载等场景下窗口对象可能被重建，避免状态不同步
+        current = self.root_window.property("clickThrough")
+        if want != bool(current):
+            self.root_window.setProperty("clickThrough", want)
+
     def update_mouse_state(self):
+        self._update_click_through()
         if not self.interactive_rect:
             return  # 没有 mask 就不处理
         if not self.app_central.configs.interactions.hover_fade:
@@ -381,6 +429,9 @@ class WidgetsWindow(ReleasableWindow, QObject):
         local_pos = self.root_window.mapFromGlobal(global_pos)
 
         in_mask = self.interactive_rect.contains(local_pos)
+        # 可点击透传的淡化组件不参与悬停淡化：外观保持淡化时的样子
+        if in_mask and self._click_through_rect.contains(local_pos):
+            in_mask = False
 
         if in_mask and not self.accepts_input:
             self.root_window.setProperty(

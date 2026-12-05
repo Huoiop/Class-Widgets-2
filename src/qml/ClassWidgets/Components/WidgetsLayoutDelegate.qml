@@ -69,7 +69,9 @@ Item {
     property real textAvoidOpacity: {
         if (!textOccluded)
             return 1.0
-        if (loader.item && loader.item.hovered === true)
+        // 开启点击透传时，悬停不再恢复：组件保持淡化外观
+        if (!Configs.data.interactions.hide.text_avoid_click_through
+                && loader.item && loader.item.hovered === true)
             return 1.0
         const value = Configs.data.interactions.hide.text_avoid_opacity
         return typeof value === "number" ? value : 0.35

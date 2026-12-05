@@ -288,6 +288,20 @@ FluentPage {
             }
 
             SettingItem {
+                title: qsTr("Click through dimmed widgets")
+                description: qsTr("While a widget is faded, mouse clicks pass through it to the window underneath")
+                enabled: textAvoidSwitch.checked
+
+                Switch {
+                    id: textAvoidClickThroughSwitch
+                    enabled: !Configs.isKeyLocked("interactions.hide.text_avoid_click_through")
+                        && textAvoidSwitch.checked
+                    onCheckedChanged: Configs.set("interactions.hide.text_avoid_click_through", checked)
+                    Component.onCompleted: checked = Configs.data.interactions.hide.text_avoid_click_through
+                }
+            }
+
+            SettingItem {
                 visible: typeof TextAvoidance !== "undefined"
                     && TextAvoidance && !TextAvoidance.available
                 description: qsTr("Text recognition is unavailable on this system.")

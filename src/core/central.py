@@ -219,6 +219,10 @@ class AppCentral(QObject):  # Class Widgets 的中枢
         self.text_avoidance: TextAvoidanceDetector = TextAvoidanceDetector(self)
         self.widgets_window: WidgetsWindow = WidgetsWindow(self)
         self.widgets_window.qmlReady.connect(self._schedule_startup_swap_restore_prompt)
+        # 遮挡状态变化会影响「淡化组件点击透传」的命中区域
+        self.text_avoidance.occludedWidgetsChanged.connect(
+            self.widgets_window.schedule_mask_update
+        )
         self.theme_recovery = ThemeRecoveryController(
             self.theme_manager,
             self.window_manager,

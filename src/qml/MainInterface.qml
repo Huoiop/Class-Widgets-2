@@ -42,12 +42,15 @@ QQW.Window {
     property bool initialized: false
     property alias editMode: widgetsLoader.editMode
     property bool mouseHovered: false
+    // 被文字防挡淡化且开启点击透传的组件：鼠标在其上时让窗口整体忽略输入
+    property bool clickThrough: false
+    readonly property bool inputTransparent: mouseHovered || clickThrough
     property bool isFloatingMode: Configs.data.interactions.hide.state
         && (Configs.data.interactions.tapped_action === "floating_widget"
             || Configs.data.interactions.hide.action === "floating_widget")
 
-    onMouseHoveredChanged: {
-        root.flags = mouseHovered
+    onInputTransparentChanged: {
+        root.flags = inputTransparent
             ? root.flags | Qt.WindowTransparentForInput
             : root.flags & ~Qt.WindowTransparentForInput
     }
