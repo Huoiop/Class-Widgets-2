@@ -59,17 +59,18 @@ Item {
     property bool removing: false
     property bool initialized: false   // 入场只播一次，避免切主题重播
 
-    // 防挡文字：被文字压住时降低整个组件的不透明度，悬停时恢复。
+    // 防挡文字：被压制时降低不透明度，悬停恢复
     readonly property bool textOccluded: {
-        if (!widgetInstanceId || typeof TextAvoidance === "undefined" || !TextAvoidance)
+        if (!widgetInstanceId || typeof AppCentral === "undefined" || !AppCentral
+                || !AppCentral.textAvoidance)
             return false
-        const occluded = TextAvoidance.occludedWidgets
+        const occluded = AppCentral.textAvoidance.occludedWidgets
         return !!(occluded && occluded[widgetInstanceId] === true)
     }
     property real textAvoidOpacity: {
         if (!textOccluded)
             return 1.0
-        // 开启点击透传时，悬停不再恢复：组件保持淡化外观
+        // 开启点击透传时，悬停不再恢复
         if (!Configs.data.interactions.hide.text_avoid_click_through
                 && loader.item && loader.item.hovered === true)
             return 1.0

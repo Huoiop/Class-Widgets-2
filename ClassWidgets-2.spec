@@ -59,7 +59,7 @@ base_hiddenimports = [
     'winsound',
 ]
 
-# WinRT 是命名空间式包，OCR 与图像解码模块需显式收集
+# WinRT 为命名空间包，需显式收集
 if sys.platform == 'win32':
     try:
         base_hiddenimports += collect_submodules('winrt')

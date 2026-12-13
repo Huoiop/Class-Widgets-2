@@ -24,7 +24,7 @@ dependencies = [
   "recurring-ical-events~=3.8.2",
   "tzdata~=2026.4",
   "platformdirs",
-  # 防挡文字：系统自带 OCR（仅 Windows）
+  # 防挡文字（仅 Windows）
   "winrt-runtime>=4.0; sys_platform == 'win32'",
   "winrt-Windows.Foundation>=4.0; sys_platform == 'win32'",
   "winrt-Windows.Globalization>=4.0; sys_platform == 'win32'",

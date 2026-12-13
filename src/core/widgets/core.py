@@ -1,5 +1,4 @@
-﻿import sys
-from pathlib import Path
+﻿from pathlib import Path
 from PySide6.QtCore import QObject, Signal, QRect, QPointF, Qt, QTimer
 from PySide6.QtGui import QRegion, QCursor
 from loguru import logger
@@ -11,6 +10,7 @@ from src.core.themes.manager import DEFAULT_THEME_ID
 
 from src.core.themes.interceptor import ThemeUrlInterceptor
 from src.core.windows.windows import ReleasableWindow
+from src.core.widgets.text_avoidance import TextAvoidanceDetector
 
 
 class WidgetsWindow(ReleasableWindow, QObject):
@@ -36,6 +36,10 @@ class WidgetsWindow(ReleasableWindow, QObject):
         self.interceptor = ThemeUrlInterceptor(self)
         self.engine.setUrlInterceptor(self.interceptor)
 
+        self.text_avoidance = TextAvoidanceDetector(self.app_central.configs, self)
+        # 遮挡状态变化会影响「淡化组件点击透传」的命中区域
+        self.text_avoidance.occludedWidgetsChanged.connect(self.schedule_mask_update)
+
         self.engine.objectCreated.connect(self.on_qml_ready, type=Qt.ConnectionType.QueuedConnection)
         self.engine.warnings.connect(self._on_qml_warnings)
 
@@ -47,6 +51,8 @@ class WidgetsWindow(ReleasableWindow, QObject):
     def run(self):
         """启动widgets窗口"""
         self.app_central.widgets_model.load_config()
+        # 配置在构造后才加载，这里补读一次
+        self.text_avoidance.apply_config()
         # Connect before the first load so an invalid startup theme can be
         # replaced immediately when the failure handler selects the default.
         self.app_central.theme_manager.themeChanged.connect(self.on_theme_changed)
@@ -59,6 +65,7 @@ class WidgetsWindow(ReleasableWindow, QObject):
         timer = getattr(self, "timer", None)
         if timer:
             timer.stop()
+        self.text_avoidance.stop()
         try:
             self.app_central.theme_manager.themeChanged.disconnect(self.on_theme_changed)
         except (RuntimeError, TypeError):
@@ -232,7 +239,7 @@ class WidgetsWindow(ReleasableWindow, QObject):
         self._click_through_rect = QRegion()
         if self.root_window:
             self.root_window.setMask(QRegion(QRect(0, 0, 1, 1)))
-        self._update_text_avoidance_rects({})
+        self.text_avoidance.update_widget_rects({})
 
     def schedule_mask_update(self):
         if self._mask_update_pending:
@@ -262,13 +269,13 @@ class WidgetsWindow(ReleasableWindow, QObject):
             self.interactive_rect = QRegion()
             self._click_through_rect = QRegion()
             self.root_window.setMask(QRegion())
-            self._update_text_avoidance_rects({})
+            self.text_avoidance.update_widget_rects({})
             return
 
         # 淡化组件点击透传：把当前被文字遮住、且开关打开的组件矩形单独收集起来。
         click_through_enabled = False
         occluded_widgets: dict = {}
-        detector = getattr(self.app_central, "text_avoidance", None)
+        detector = self.text_avoidance
         try:
             hide_cfg = self.app_central.configs.interactions.hide
             click_through_enabled = bool(hide_cfg.text_avoid) and bool(
@@ -351,52 +358,7 @@ class WidgetsWindow(ReleasableWindow, QObject):
             # minimal non-empty mask until a widget has a valid geometry.
             mask = QRegion(QRect(0, 0, 1, 1))
         self.root_window.setMask(mask)
-        self._update_text_avoidance_rects(text_avoid_rects)
-
-    def _update_text_avoidance_rects(self, scene_rects: dict[str, QRect]) -> None:
-        """把小组件的场景矩形换算成物理屏幕坐标，交给文字遮挡检测线程。"""
-        detector = getattr(self.app_central, "text_avoidance", None)
-        if detector is None:
-            return
-        try:
-            hide_cfg = self.app_central.configs.interactions.hide
-            enabled = bool(hide_cfg.text_avoid) and not bool(hide_cfg.state)
-        except Exception:  # noqa: BLE001
-            enabled = False
-        if (
-            not enabled
-            or not scene_rects
-            or not self.root_window
-            or not self.root_window.isVisible()
-        ):
-            detector.set_widget_rects({})
-            return
-        if sys.platform != "win32":
-            detector.set_widget_rects({})
-            return
-        try:
-            import win32gui
-
-            hwnd = int(self.root_window.winId())
-            left, top, right, bottom = win32gui.GetWindowRect(hwnd)
-            scale_x = (right - left) / max(1, self.root_window.width())
-            scale_y = (bottom - top) / max(1, self.root_window.height())
-            rects = {}
-            for instance_id, rect in scene_rects.items():
-                width = round(rect.width() * scale_x)
-                height = round(rect.height() * scale_y)
-                if width <= 0 or height <= 0:
-                    continue
-                rects[instance_id] = (
-                    round(left + rect.x() * scale_x),
-                    round(top + rect.y() * scale_y),
-                    width,
-                    height,
-                )
-            detector.set_widget_rects(rects)
-        except Exception as exc:  # noqa: BLE001
-            logger.debug("Text avoidance: failed to publish widget rects: {}", exc)
-            detector.set_widget_rects({})
+        self.text_avoidance.update_widget_rects(text_avoid_rects)
 
     def _update_click_through(self):
         """指针落在被淡化的组件上时，让窗口整体忽略输入，点击传给下方窗口。"""

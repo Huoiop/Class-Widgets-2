@@ -208,7 +208,6 @@ FluentPage {
         SettingExpander {
             id: textAvoidExpander
             Layout.fillWidth: true
-            // 依赖 Windows 的窗口捕获与系统 OCR
             visible: Qt.platform.os === "windows"
             icon.name: "ic_fluent_text_case_title_20_regular"
             title: qsTr("Fade Widgets Over Text")
@@ -217,7 +216,7 @@ FluentPage {
             action: RowLayout {
                 spacing: 12
 
-                // 实验性标识：检测依赖 PrintWindow，部分应用会漏判
+                // 实验性功能标识
                 Rectangle {
                     Layout.alignment: Qt.AlignVCenter
                     implicitWidth: experimentalContent.implicitWidth + 12
@@ -248,8 +247,7 @@ FluentPage {
                     id: textAvoidSwitch
                     Layout.alignment: Qt.AlignVCenter
                     enabled: !Configs.isKeyLocked("interactions.hide.text_avoid")
-                        && (typeof TextAvoidance === "undefined"
-                            || !TextAvoidance || TextAvoidance.available)
+                        && (!AppCentral.textAvoidance || AppCentral.textAvoidance.available)
                     onCheckedChanged: Configs.set("interactions.hide.text_avoid", checked)
                     Component.onCompleted: checked = Configs.data.interactions.hide.text_avoid
                 }
@@ -277,8 +275,7 @@ FluentPage {
                         value: Configs.data.interactions.hide.text_avoid_opacity
                         enabled: !Configs.isKeyLocked("interactions.hide.text_avoid_opacity")
                         toolTip.text: Math.round(value * 100) + "%"
-                        // 拖动时不写配置：每个值都触发全量配置失效会让滑条卡顿。
-                        // 松手（或键盘调整停顿）后再提交一次。
+                        // 拖动中不写配置，停顿后再提交
                         onValueChanged: if (!pressed)
                             textAvoidOpacityCommit.restart()
                         onPressedChanged: if (!pressed)
@@ -302,8 +299,7 @@ FluentPage {
             }
 
             SettingItem {
-                visible: typeof TextAvoidance !== "undefined"
-                    && TextAvoidance && !TextAvoidance.available
+                visible: AppCentral.textAvoidance && !AppCentral.textAvoidance.available
                 description: qsTr("Text recognition is unavailable on this system.")
             }
         }

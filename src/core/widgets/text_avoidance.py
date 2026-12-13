@@ -27,49 +27,38 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QImage, QRegion
 
 if TYPE_CHECKING:
-    from src.core.central import AppCentral
+    from src.core.config.manager import ConfigManager
+    from src.core.widgets.core import WidgetsWindow
 
 IS_WINDOWS = sys.platform == "win32"
 
-# WinRT 模块按需导入（第一次启用防挡文字时），避免功能未使用也常驻约 10MB。
-
+# WinRT 在首次启用时才导入，避免未使用时常驻内存
 if IS_WINDOWS:
     import win32gui
     import win32process
 
-# 扫描周期：内容变化才 OCR，因此周期只决定 PrintWindow 与哈希的节奏
 SCAN_INTERVAL_SECONDS = 1.0
-# 连续多少次未检测到文字才恢复不透明度。窗口切换有单独的立即恢复路径，
-# 这里只兜底同窗口内的内容变化，1 次即可避免明显延迟。
+# 连续未命中次数达到该值才恢复，避免闪烁
 RESTORE_MISSES = 1
-# 已淡化的组件每隔多少秒强制 OCR 一次，即使缩略图签名没有变化，
-# 避免「小范围文字消失但变化量低于阈值」时一直卡在淡化状态。
+# 已淡化组件的强制复检周期
 FORCE_RECHECK_SECONDS = 5.0
-# 检测范围：横向取整个窗口宽度，纵向在组件矩形外按尺寸外扩（有上下限）。
-# 横向必须完整包含文字行：只裁组件附近时，Windows OCR 往往认不出从行中间截断
-# 的文字（行首缺失会整行识别失败），导致被组件盖住的行尾文字漏判。
-# 外扩本身不会造成误判——是否淡化仍由文字包围盒与组件矩形相交的面积决定。
+# 检测范围：横向取整窗宽，纵向按组件尺寸外扩（带上下限）
 DETECT_MARGIN_RATIO = 0.5
 DETECT_MARGIN_MIN_PX = 32
 DETECT_MARGIN_MAX_PX = 128
-# 判定遮挡的「被盖住字符量」：每个词按 字符数 × 被盖住的面积占比 累加。
-# 按字符数硬门槛会让「只盖住一个汉字的一半」漏判，因此改用面积折算：
-# 单个汉字被盖住一半即可触发，长单词只被边缘擦到几像素时不会。
+# 遮挡判定：字符数 × 被盖面积占比的阈值
 MIN_COVERED_CHARS = 0.4
-# 单个词框被盖住的比例低于这个值视为擦边，不计入
 MIN_WORD_COVER_RATIO = 0.1
-# 文字包围盒与组件矩形至少重叠这么多像素才算遮挡，避免组件边缘紧贴文字时
-# 因 OCR 包围盒抖动而反复淡化/恢复
 MIN_COVER_OVERLAP_PX = 2
-# 内容变化检测：缩略图的宽度与平均灰度差阈值。
-# 光标闪烁、轻微动画不会触发重新 OCR，整页/幻灯片切换会。
+# 内容变化检测：缩略图宽度与平均灰度差阈值
 SIGNATURE_WIDTH = 32
 SIGNATURE_DIFF_THRESHOLD = 2.0
 
+# 桌面、任务栏等系统窗口
 _SYSTEM_CLASSES = {
-    "Progman",  # 桌面
+    "Progman",
     "WorkerW",
-    "Shell_TrayWnd",  # 任务栏
+    "Shell_TrayWnd",
     "Shell_SecondaryTrayWnd",
 }
 _WS_EX_TRANSPARENT = 0x00000020
@@ -100,7 +89,7 @@ class _BitmapInfoHeader(ctypes.Structure):
 
 
 def _is_cloaked(hwnd: int) -> bool:
-    """被 DWM 隐藏（切走的 UWP、虚拟桌面等）的窗口不应视为可见。"""
+    """DWM 隐藏的窗口（切走的 UWP、虚拟桌面）不算可见。"""
     try:
         value = wintypes.DWORD(0)
         result = ctypes.windll.dwmapi.DwmGetWindowAttribute(
@@ -115,7 +104,7 @@ def _is_cloaked(hwnd: int) -> bool:
 
 
 def _collect_windows(our_pid: int) -> list[tuple[int, tuple[int, int, int, int]]]:
-    """按 Z 序（从上到下）收集可作为「小组件下方内容」的可见窗口。"""
+    """按 Z 序收集可作为小组件背景的可见窗口。"""
     windows: list[tuple[int, tuple[int, int, int, int]]] = []
 
     def visit(hwnd: int, _) -> bool:
@@ -128,8 +117,7 @@ def _collect_windows(our_pid: int) -> list[tuple[int, tuple[int, int, int, int]]
             if pid == our_pid:
                 return True
             ex_style = win32gui.GetWindowLong(hwnd, _GWL_EXSTYLE)
-            # 点击穿透或半透明的悬浮层不参与视觉遮挡判断：
-            # 它们不会真正遮住下方内容，文字仍来自后面的窗口。
+            # 点击穿透/半透明悬浮层不会遮住下方内容
             if ex_style & (_WS_EX_TRANSPARENT | _WS_EX_LAYERED):
                 return True
             if _is_cloaked(hwnd):
@@ -152,7 +140,7 @@ def _collect_windows(our_pid: int) -> list[tuple[int, tuple[int, int, int, int]]
 def _capture_window(
     hwnd: int, window_rect: tuple[int, int, int, int]
 ) -> QImage | None:
-    """PrintWindow 抓取窗口自身画面；窗口被遮挡时也能拿到内容。"""
+    """PrintWindow 抓图；窗口被遮挡时也能拿到内容。"""
     left, top, right, bottom = window_rect
     width, height = right - left, bottom - top
     if width <= 0 or height <= 0:
@@ -186,7 +174,6 @@ def _capture_window(
             mem_dc, bitmap, 0, height, buffer, ctypes.byref(header), 0
         ):
             return None
-        # Format_RGB32 在小端机器上的内存布局与 32bpp BI_RGB 一致
         return QImage(buffer, width, height, width * 4, QImage.Format_RGB32).copy()
     except Exception as exc:  # noqa: BLE001
         logger.debug("Text avoidance: PrintWindow failed for {}: {}", hwnd, exc)
@@ -206,7 +193,7 @@ def _capture_window(
 
 
 def _detect_margin(length: int) -> int:
-    """检测范围的外扩量：按组件边长取比例，并限制在上下限之间。"""
+    """按组件边长取外扩量，限制在上下限之间。"""
     return int(
         min(
             DETECT_MARGIN_MAX_PX,
@@ -221,11 +208,7 @@ def _crop_bounds(
     window_rect: tuple[int, int, int, int],
     widget_rect: tuple[int, int, int, int],
 ) -> tuple[int, int, int, int, tuple[int, int, int, int]] | None:
-    """返回裁剪区（图像坐标）与组件在该裁剪区内的矩形。
-
-    裁剪区横向取整个窗口宽度，保证被组件截断的文字行能完整进入 OCR；
-    纵向按组件高度外扩。组件内矩形用于判断文字是否真的被组件盖住。
-    """
+    """返回裁剪区与组件在裁剪区内的矩形；横向取整窗宽，避免文字行被截断。"""
     x, y, width, height = widget_rect
     win_left, win_top = window_rect[0], window_rect[1]
     margin_y = _detect_margin(height)
@@ -247,7 +230,7 @@ def _crop_bounds(
 def _signature_region(
     crop: QImage, widget_rect: tuple[int, int, int, int]
 ) -> QImage:
-    """内容变化检测只看组件区域：外扩容差里的动画不应触发重新 OCR。"""
+    """签名只看组件区域，外扩区的动画不触发 OCR。"""
     wx0, wy0, wx1, wy1 = widget_rect
     x0 = max(0, wx0)
     y0 = max(0, wy0)
@@ -279,7 +262,7 @@ def _has_text_under(
     boxes: list[tuple[int, int, int, int, int]],
     widget_rect: tuple[int, int, int, int],
 ) -> bool:
-    """按「字符数 × 被遮挡面积占比」累计，达到阈值才算组件遮住了文字。"""
+    """按「字符数 × 被盖面积占比」累计，达到阈值才算遮住文字。"""
     wx0, wy0, wx1, wy1 = widget_rect
     if wx1 <= wx0 or wy1 <= wy0:
         return False
@@ -302,12 +285,7 @@ def _visible_areas(
     rect: tuple[int, int, int, int],
     windows: list[tuple[int, tuple[int, int, int, int]]],
 ) -> dict[int, int]:
-    """按 Z 序（从上到下）计算每个窗口在组件矩形内仍可见的面积。
-
-    用可见面积而不是采样点投票：组件大部分悬在窗口上边缘之外时，
-    少数压住窗口的区域也能让窗口被选中，不会被「点落在桌面上」的多数票压掉；
-    同时扣掉被更高层窗口盖住的部分，避免关联到背后不可见的窗口。
-    """
+    """按 Z 序计算每个窗口在组件矩形内仍可见的面积。"""
     x, y, width, height = rect
     if width <= 0 or height <= 0:
         return {}
@@ -349,7 +327,7 @@ def _create_ocr_engine():
 
 
 class _ScanWorker(QThread):
-    """后台扫描线程：窗口枚举 → PrintWindow → 裁剪哈希 → 变化时 OCR。"""
+    """后台扫描线程。"""
 
     resultReady = Signal(object)
     unavailable = Signal()
@@ -376,8 +354,6 @@ class _ScanWorker(QThread):
         self._wake_event.set()
         if not self.wait(3000):
             logger.warning("Text avoidance worker did not stop in time")
-
-    # ── thread body ──────────────────────────────────────
 
     def run(self) -> None:
         if not IS_WINDOWS:
@@ -436,11 +412,10 @@ class _ScanWorker(QThread):
         windows = _collect_windows(os.getpid())
         assigned: dict[str, int | None] = {}
         for instance_id, rect in rects.items():
-            # 选组件下方可见面积最大的窗口；完全没有可见窗口时保持 None。
-            areas = _visible_areas(rect, windows)
+            # 选组件下方可见面积最大的窗口
             best_hwnd = None
             best_area = 0
-            for hwnd, area in areas.items():
+            for hwnd, area in _visible_areas(rect, windows).items():
                 if area > best_area:
                     best_hwnd = hwnd
                     best_area = area
@@ -460,8 +435,7 @@ class _ScanWorker(QThread):
             window_rect = rect_by_hwnd.get(hwnd)
             image = _capture_window(hwnd, window_rect) if window_rect else None
 
-            # 先算出每个组件的检测带（整窗宽），再把纵向重叠的带合并：
-            # 同一行的组件共用一次裁剪和 OCR。
+            # 纵向重叠的组件合并成一条横带，共用一次裁剪和 OCR
             band_items: list[tuple[int, int, str, tuple[int, int, int, int]]] = []
             if image is not None:
                 for instance_id in instance_ids:
@@ -489,12 +463,12 @@ class _ScanWorker(QThread):
                     tuple[str, tuple[int, int, int, int], bytes]
                 ] = []
                 for item_y0, instance_id, local in members:
-                    # 把组件局部矩形换算到合并后横带的坐标系
+                    # 组件矩形换算到合并后横带的坐标系
                     offset = item_y0 - band_y0
                     local = (local[0], local[1] + offset, local[2], local[3] + offset)
                     signature = _image_signature(_signature_region(crop, local))
                     cached = self._cache.get(instance_id)
-                    # 已淡化的组件定期强制复检，避免签名变化低于阈值时一直卡住
+                    # 已淡化组件定期强制复检，避免卡在淡化态
                     force_recheck = (
                         self._state.get(instance_id, False)
                         and now - self._last_ocr.get(instance_id, 0.0)
@@ -511,8 +485,7 @@ class _ScanWorker(QThread):
                     pending.append((instance_id, local, signature))
                 if not pending:
                     continue
-                # 抓图/裁剪失败时结果是「未知」，保持上一轮状态，
-                # 避免一次偶发失败就立刻恢复造成闪烁。
+                # OCR 失败时沿用上一轮状态，避免闪烁
                 try:
                     boxes = self._loop.run_until_complete(self._recognize(crop))
                 except Exception as exc:  # noqa: BLE001
@@ -527,8 +500,7 @@ class _ScanWorker(QThread):
         final: dict[str, bool] = {}
         for instance_id in rects:
             current_hwnd = assigned.get(instance_id)
-            # 组件下方换了一个窗口（切应用、最小化、回桌面）：旧窗口的文字已不可见，
-            # 没必要再等迟滞轮次，直接恢复。
+            # 换了窗口说明原文字已不可见，直接恢复
             window_changed = (
                 instance_id in self._last_windows
                 and self._last_windows[instance_id] != current_hwnd
@@ -550,7 +522,6 @@ class _ScanWorker(QThread):
                         self._state[instance_id] = False
                 else:
                     self._state[instance_id] = False
-            # detected is None：本轮无法判断，沿用上一轮状态
             final[instance_id] = self._state.get(instance_id, False)
 
         for store in (
@@ -568,7 +539,6 @@ class _ScanWorker(QThread):
     async def _recognize(
         self, image: QImage
     ) -> list[tuple[int, int, int, int, int]]:
-        """OCR 并返回每个词的包围盒与有效字符数（坐标相对传入图像）。"""
         from winrt.windows.graphics.imaging import BitmapDecoder
         from winrt.windows.storage.streams import (
             DataWriter,
@@ -608,17 +578,18 @@ class _ScanWorker(QThread):
 
 
 class TextAvoidanceDetector(QObject):
-    """对外暴露每个小组件实例当前是否被文字遮挡。"""
+    """按小组件实例暴露文字遮挡状态，由 WidgetsWindow 持有。"""
 
     occludedWidgetsChanged = Signal()
 
-    def __init__(self, central: "AppCentral") -> None:
-        super().__init__(central)
-        self._central = central
+    def __init__(self, configs: "ConfigManager", window: "WidgetsWindow") -> None:
+        super().__init__(window)
+        self._configs = configs
+        self._window = window
         self._occluded: dict[str, bool] = {}
         self._rects: dict[str, tuple[int, int, int, int]] = {}
         self._enabled = False
-        # WinRT/OCR 在第一次启用时才加载；未使用时这里只是乐观可用状态
+        # 未启用时先乐观视为可用
         self._available = IS_WINDOWS
         self._worker: _ScanWorker | None = None
         self._last_foreground: int | None = None
@@ -627,11 +598,8 @@ class TextAvoidanceDetector(QObject):
         self._foreground_timer.timeout.connect(self._poll_foreground)
         if not IS_WINDOWS:
             logger.info("Text avoidance is unavailable on this platform")
-        try:
-            central.configs.configChanged.connect(self._apply_config)
-        except Exception:  # noqa: BLE001
-            pass
-        self._apply_config()
+        configs.configChanged.connect(self.apply_config)
+        self.apply_config()
 
     @Property("QVariantMap", notify=occludedWidgetsChanged)
     def occludedWidgets(self) -> dict[str, bool]:
@@ -641,16 +609,19 @@ class TextAvoidanceDetector(QObject):
     def available(self) -> bool:
         return self._available
 
-    def _apply_config(self) -> None:
+    def apply_config(self) -> None:
+        """按配置启停检测。"""
         try:
-            enabled = bool(self._central.configs.interactions.hide.text_avoid)
+            hide = self._configs.interactions.hide
+            # 隐藏时无需扫描
+            enabled = bool(hide.text_avoid) and not bool(hide.state)
         except Exception:  # noqa: BLE001
             enabled = False
         enabled = enabled and self._available
         if enabled == self._enabled:
-            # 启用状态没变，但点击透传等子开关可能变了，刷新命中区域
+            # 启用状态没变，但点击透传等子开关可能变了
             if enabled:
-                self._schedule_mask_update()
+                self._window.schedule_mask_update()
             return
         self._enabled = enabled
         if not enabled:
@@ -665,19 +636,14 @@ class TextAvoidanceDetector(QObject):
             self._ensure_worker()
         if self._worker is not None:
             self._worker.wake()
-        self._schedule_mask_update()
-
-    def _schedule_mask_update(self) -> None:
-        window = getattr(self._central, "widgets_window", None)
-        if window is None:
-            return
-        try:
-            window.schedule_mask_update()
-        except Exception:  # noqa: BLE001
-            pass
+        if enabled:
+            try:
+                self._window.schedule_mask_update()
+            except Exception:  # noqa: BLE001
+                pass
 
     def _ensure_worker(self) -> None:
-        """延迟创建扫描线程：第一次启用时才加载 WinRT 与 OCR 引擎。"""
+        """首次启用时才创建扫描线程。"""
         if self._worker is not None or not self._available or not IS_WINDOWS:
             return
         worker = _ScanWorker(self)
@@ -687,7 +653,7 @@ class TextAvoidanceDetector(QObject):
         worker.start()
 
     def _poll_foreground(self) -> None:
-        """前台窗口变化时立即补扫，不必等下一个周期。"""
+        """前台窗口变化时立即唤醒扫描。"""
         if not self._enabled or self._worker is None or not IS_WINDOWS:
             return
         try:
@@ -712,6 +678,36 @@ class TextAvoidanceDetector(QObject):
         self._rects = rects
         if self._worker is not None:
             self._worker.wake()
+
+    def update_widget_rects(self, scene_rects: dict[str, QRect]) -> None:
+        """把 QML 场景坐标换算成屏幕坐标。"""
+        if not self._enabled:
+            return
+        root = self._window.root_window
+        if not IS_WINDOWS or not scene_rects or root is None or not root.isVisible():
+            self.set_widget_rects({})
+            return
+        try:
+            hwnd = int(root.winId())
+            left, top, right, bottom = win32gui.GetWindowRect(hwnd)
+            scale_x = (right - left) / max(1, root.width())
+            scale_y = (bottom - top) / max(1, root.height())
+            rects = {}
+            for instance_id, rect in scene_rects.items():
+                width = round(rect.width() * scale_x)
+                height = round(rect.height() * scale_y)
+                if width <= 0 or height <= 0:
+                    continue
+                rects[instance_id] = (
+                    round(left + rect.x() * scale_x),
+                    round(top + rect.y() * scale_y),
+                    width,
+                    height,
+                )
+            self.set_widget_rects(rects)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Text avoidance: failed to publish widget rects: {}", exc)
+            self.set_widget_rects({})
 
     @Slot(object)
     def _on_result(self, result) -> None:
