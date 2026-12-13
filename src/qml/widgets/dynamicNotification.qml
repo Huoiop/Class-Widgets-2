@@ -31,8 +31,7 @@ Widget {
     // 当前隐藏动作是否为普通“隐藏”（非浮窗）：只有此时灵动通知需要揭示小组件柱；
     // 浮窗模式下通知由 FloatingWidget 独立显示，不接管。
     function isPlainHideAction() {
-        return Configs.data.interactions.tapped_action !== "floating_widget"
-            && Configs.data.interactions.hide.action !== "floating_widget"
+        return Configs.data.interactions.hide.last_action !== "floating_widget"
     }
 
     // 隐藏状态下收到通知：立即降回默认位置显示通知；记录待恢复

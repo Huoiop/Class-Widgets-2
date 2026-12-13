@@ -128,6 +128,7 @@ class HideInteractionsConfig(ConfigBaseModel):
     maximized: bool = False  # 窗口最大化
     fullscreen: bool = False   # 窗口全屏
     action: TapAction = TapAction.HIDE  # 触发隐藏时的行为（隐藏 / 切换迷你模式 / 浮窗）
+    last_action: TapAction = TapAction.HIDE  # 最近一次进入隐藏所用的行为（内部字段）
     fully_hide: bool = False  # 完全隐藏：隐藏时不在屏幕边缘残留唤回小条
     text_avoid: bool = False  # 防挡文字淡化
     text_avoid_opacity: float = 0.35  # 被遮挡时的不透明度

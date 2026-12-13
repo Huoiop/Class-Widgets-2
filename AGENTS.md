@@ -439,7 +439,8 @@ pages/editor/Timeline.qml
 app.version / app.channel / app.tutorial_completed / app.debug_mode / app.no_logs
 schedule.current_schedule / preparation_time / time_offset / default_duration / class_swap
 preferences.current_theme / scale_factor / opacity / widgets_anchor / widgets_presets / font
-interactions.hide.{state,in_class,clicked,maximized,fullscreen,action,fully_hide,text_avoid,text_avoid_opacity,no_hide_subjects}
+interactions.hide.{state,in_class,clicked,maximized,fullscreen,action,last_action,fully_hide,text_avoid,text_avoid_opacity,no_hide_subjects}
+# last_action = 最近一次进入隐藏所用的行为（内部字段，不暴露到设置界面）
 interactions.tapped_action / interactions.hover_fade
 plugins.enabled / plugins.configs / plugins.pending_operations
 network.releases_url / auto_check_updates / plaza_url / mirrors / current_mirror
