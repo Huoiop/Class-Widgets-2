@@ -177,8 +177,7 @@ class ConfigManager(QObject):
             logger.warning(f"Attempt to modify locked config key: {key}. Blocked.")
             return
 
-        # QML 传入的 JS 数组到达 Python 是 QJSValue，需显式转成 list，
-        # 否则 pydantic 列表字段会赋值失败（配置静默不生效）。
+        # 将QML传入的JS数组显式转成list
         if isinstance(value, QJSValue):
             if value.isArray():
                 arr = []

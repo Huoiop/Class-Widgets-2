@@ -250,12 +250,12 @@ Your settings and schedule are kept.</source>
 <context>
     <name>AppCentral</name>
     <message>
-        <location filename="../../src/core/central.py" line="739"/>
+        <location filename="../../src/core/central.py" line="730"/>
         <source>Safe mode</source>
         <translation>セーフ モード</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="740"/>
+        <location filename="../../src/core/central.py" line="731"/>
         <source>Class Widgets started in safe mode. Third-party plugins and themes were skipped; your settings and schedule are used as usual.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2013,42 +2013,40 @@ Do you want to continue using them, or discard and restore the original schedule
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="214"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="213"/>
         <source>Fade Widgets Over Text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="215"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="214"/>
         <source>Detect text under widgets and fade only the widgets covering it. Works with any app, including text inside images.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="241"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="240"/>
         <source>Experimental</source>
         <translation>実験的</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="259"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="257"/>
         <source>Opacity over text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="260"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="258"/>
         <source>This opacity is applied only while text is underneath a widget</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="291"/>
         <source>Click through dimmed widgets</source>
-        <translation>フェード中のウィジェットをクリック透過</translation>
+        <translation type="vanished">フェード中のウィジェットをクリック透過</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="292"/>
         <source>While a widget is faded, mouse clicks pass through it to the window underneath</source>
-        <translation>ウィジェットがフェードしている間、マウスのクリックは下のウィンドウに透過します</translation>
+        <translation type="vanished">ウィジェットがフェードしている間、マウスのクリックは下のウィンドウに透過します</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="307"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="289"/>
         <source>Text recognition is unavailable on this system.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4545,23 +4543,23 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
         <translation type="unfinished">現在のステータス: {}</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="476"/>
-        <location filename="../../src/core/schedule/runtime.py" line="486"/>
+        <location filename="../../src/core/schedule/runtime.py" line="480"/>
+        <location filename="../../src/core/schedule/runtime.py" line="490"/>
         <source>Coming up: {}</source>
         <translation type="unfinished">まもなく開始: {}</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="480"/>
+        <location filename="../../src/core/schedule/runtime.py" line="484"/>
         <source>Coming up: {} at {}</source>
         <translation type="unfinished">まもなく開始: {}（{}）</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="482"/>
+        <location filename="../../src/core/schedule/runtime.py" line="486"/>
         <source>Coming up: {} (Off-site)</source>
         <translation type="unfinished">まもなく開始: {}（教室外）</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="494"/>
+        <location filename="../../src/core/schedule/runtime.py" line="498"/>
         <source>Preparation Bell</source>
         <translation type="unfinished">予鈴</translation>
     </message>
@@ -4953,27 +4951,27 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
 <context>
     <name>Shortcuts</name>
     <message>
-        <location filename="../../src/core/central.py" line="165"/>
+        <location filename="../../src/core/central.py" line="164"/>
         <source>Settings</source>
         <translation type="unfinished">設定</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="171"/>
+        <location filename="../../src/core/central.py" line="170"/>
         <source>Schedules</source>
         <translation type="unfinished">スケジュール</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="179"/>
+        <location filename="../../src/core/central.py" line="178"/>
         <source>Plugin Plaza</source>
         <translation type="unfinished">プラグインプラザ</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="185"/>
+        <location filename="../../src/core/central.py" line="184"/>
         <source>Reschedule Day</source>
         <translation type="unfinished">振替日</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="191"/>
+        <location filename="../../src/core/central.py" line="190"/>
         <source>Class Swap</source>
         <translation type="unfinished">授業入替</translation>
     </message>
@@ -7076,7 +7074,7 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
         <translation type="vanished">ウィジェット編集画面</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsContainer.qml" line="248"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsContainer.qml" line="247"/>
         <source>Add</source>
         <translation>追加</translation>
     </message>
@@ -7084,17 +7082,17 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
 <context>
     <name>WidgetsLayoutDelegate</name>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="414"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="413"/>
         <source>Edit </source>
         <translation type="unfinished">編集 </translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="430"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="429"/>
         <source>Delete</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="436"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="435"/>
         <source>Edit Widgets Screen</source>
         <translation type="unfinished">ウィジェット編集画面</translation>
     </message>
@@ -7208,12 +7206,12 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
 <context>
     <name>dynamicNotification</name>
     <message>
-        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="284"/>
+        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="283"/>
         <source>No notification yet</source>
         <translation type="unfinished">まだ通知はありません</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="308"/>
+        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="307"/>
         <source>Dynamic Notification</source>
         <translation type="unfinished">ダイナミック通知</translation>
     </message>

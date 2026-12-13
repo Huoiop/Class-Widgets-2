@@ -258,12 +258,12 @@ Your settings and schedule are kept.</source>
 <context>
     <name>AppCentral</name>
     <message>
-        <location filename="../../src/core/central.py" line="739"/>
+        <location filename="../../src/core/central.py" line="730"/>
         <source>Safe mode</source>
         <translation>安全模式</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="740"/>
+        <location filename="../../src/core/central.py" line="731"/>
         <source>Class Widgets started in safe mode. Third-party plugins and themes were skipped; your settings and schedule are used as usual.</source>
         <translation>Class Widgets 已在安全模式下启动。第三方插件和主题没有被加载，你的设置和课表可以照常使用。</translation>
     </message>
@@ -2100,42 +2100,40 @@ Please try again later.</source>
         <translation>选择课程</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="214"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="213"/>
         <source>Fade Widgets Over Text</source>
         <translation>遮挡文字时淡化组件</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="215"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="214"/>
         <source>Detect text under widgets and fade only the widgets covering it. Works with any app, including text inside images.</source>
         <translation>检测小组件下方的文字，仅淡化被文字压住的小组件。适用于任何应用，包括图片中的文字。</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="241"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="240"/>
         <source>Experimental</source>
         <translation>实验性</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="259"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="257"/>
         <source>Opacity over text</source>
         <translation>遮挡时的不透明度</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="260"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="258"/>
         <source>This opacity is applied only while text is underneath a widget</source>
         <translation>仅在小组件下方有文字时应用此不透明度</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="291"/>
         <source>Click through dimmed widgets</source>
-        <translation>点击淡化组件时透传</translation>
+        <translation type="vanished">点击淡化组件时透传</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="292"/>
         <source>While a widget is faded, mouse clicks pass through it to the window underneath</source>
-        <translation>小组件淡化时，鼠标点击会穿透到其下方窗口</translation>
+        <translation type="vanished">小组件淡化时，鼠标点击会穿透到其下方窗口</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="307"/>
+        <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="289"/>
         <source>Text recognition is unavailable on this system.</source>
         <translation>当前系统不支持文字识别。</translation>
     </message>
@@ -4742,23 +4740,23 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
         <translation>当前状态为 {}</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="476"/>
-        <location filename="../../src/core/schedule/runtime.py" line="486"/>
+        <location filename="../../src/core/schedule/runtime.py" line="480"/>
+        <location filename="../../src/core/schedule/runtime.py" line="490"/>
         <source>Coming up: {}</source>
         <translation>即将开始 {}</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="480"/>
+        <location filename="../../src/core/schedule/runtime.py" line="484"/>
         <source>Coming up: {} at {}</source>
         <translation>即将开始 {} 在 {}</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="482"/>
+        <location filename="../../src/core/schedule/runtime.py" line="486"/>
         <source>Coming up: {} (Off-site)</source>
         <translation>即将开始 {} (不在本教室)</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="494"/>
+        <location filename="../../src/core/schedule/runtime.py" line="498"/>
         <source>Preparation Bell</source>
         <translation>预备铃</translation>
     </message>
@@ -5154,27 +5152,27 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
 <context>
     <name>Shortcuts</name>
     <message>
-        <location filename="../../src/core/central.py" line="165"/>
+        <location filename="../../src/core/central.py" line="164"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="171"/>
+        <location filename="../../src/core/central.py" line="170"/>
         <source>Schedules</source>
         <translation>课程编辑</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="179"/>
+        <location filename="../../src/core/central.py" line="178"/>
         <source>Plugin Plaza</source>
         <translation>插件广场</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="185"/>
+        <location filename="../../src/core/central.py" line="184"/>
         <source>Reschedule Day</source>
         <translation>调休</translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="191"/>
+        <location filename="../../src/core/central.py" line="190"/>
         <source>Class Swap</source>
         <translation>换课</translation>
     </message>
@@ -7435,7 +7433,7 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
         <translation type="vanished">小组件编辑界面</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsContainer.qml" line="248"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsContainer.qml" line="247"/>
         <source>Add</source>
         <translation>添加</translation>
     </message>
@@ -7447,17 +7445,17 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
 <context>
     <name>WidgetsLayoutDelegate</name>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="414"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="413"/>
         <source>Edit </source>
         <translation>编辑 </translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="430"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="429"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="436"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="435"/>
         <source>Edit Widgets Screen</source>
         <translation>小组件编辑界面</translation>
     </message>
@@ -7571,12 +7569,12 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
 <context>
     <name>dynamicNotification</name>
     <message>
-        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="284"/>
+        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="283"/>
         <source>No notification yet</source>
         <translation>尚无通知</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="308"/>
+        <location filename="../../src/qml/widgets/dynamicNotification.qml" line="307"/>
         <source>Dynamic Notification</source>
         <translation>灵动通知</translation>
     </message>

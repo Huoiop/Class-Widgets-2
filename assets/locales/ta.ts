@@ -238,12 +238,12 @@ Your settings and schedule are kept.</source>
 <context>
     <name>AppCentral</name>
     <message>
-        <location filename="../../src/core/central.py" line="716"/>
+        <location filename="../../src/core/central.py" line="729"/>
         <source>Safe mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/core/central.py" line="720"/>
+        <location filename="../../src/core/central.py" line="733"/>
         <source>Class Widgets started in safe mode. Third-party plugins and themes were skipped; your settings and schedule are used as usual.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -541,7 +541,7 @@ Do you want to continue using them, or discard and restore the original schedule
 <context>
     <name>Configs</name>
     <message>
-        <location filename="../../src/core/config/model.py" line="231"/>
+        <location filename="../../src/core/config/model.py" line="232"/>
         <source>New Schedule 1</source>
         <translation>புதிய அட்டவணை 1</translation>
     </message>
@@ -2000,7 +2000,7 @@ Do you want to continue using them, or discard and restore the original schedule
     </message>
     <message>
         <location filename="../../src/qml/ClassWidgets/pages/settings/General/Interactions.qml" line="160"/>
-        <source>Hide completely (no edge strip)</source>
+        <source>Hide completely</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4331,23 +4331,23 @@ You can try restarting. If you suspect a plugin or theme is involved, restart in
         <translation>தற்போதைய நிலை: {}</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="468"/>
-        <location filename="../../src/core/schedule/runtime.py" line="478"/>
+        <location filename="../../src/core/schedule/runtime.py" line="472"/>
+        <location filename="../../src/core/schedule/runtime.py" line="482"/>
         <source>Coming up: {}</source>
         <translation>வரவிருக்கிறது: {}</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="472"/>
+        <location filename="../../src/core/schedule/runtime.py" line="476"/>
         <source>Coming up: {} at {}</source>
         <translation>வரவிருக்கிறது: {} மணிக்கு {}</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="474"/>
+        <location filename="../../src/core/schedule/runtime.py" line="478"/>
         <source>Coming up: {} (Off-site)</source>
         <translation>வரவிருக்கிறது: {} (ஆஃப்-சைட்)</translation>
     </message>
     <message>
-        <location filename="../../src/core/schedule/runtime.py" line="486"/>
+        <location filename="../../src/core/schedule/runtime.py" line="490"/>
         <source>Preparation Bell</source>
         <translation>தயாரிப்பு மணி</translation>
     </message>
@@ -6697,7 +6697,7 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
         <translation type="vanished">விட்செட்கள் திரையைத் திருத்து</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsContainer.qml" line="245"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsContainer.qml" line="248"/>
         <source>Add</source>
         <translation>கூட்டு</translation>
     </message>
@@ -6705,17 +6705,17 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
 <context>
     <name>WidgetsLayoutDelegate</name>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="391"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="393"/>
         <source>Edit </source>
         <translation type="unfinished">திருத்தவும் </translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="407"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="409"/>
         <source>Delete</source>
         <translation type="unfinished">நீக்கு</translation>
     </message>
     <message>
-        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="413"/>
+        <location filename="../../src/qml/ClassWidgets/Components/WidgetsLayoutDelegate.qml" line="415"/>
         <source>Edit Widgets Screen</source>
         <translation type="unfinished">விட்செட்கள் திரையைத் திருத்து</translation>
     </message>
@@ -6728,63 +6728,101 @@ then tap &quot;Edit Widget Screen&quot; in the menu to experience it.</source>
         <translation>தற்போதைய செயல்பாடு</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/currentActivity.qml" line="26"/>
+        <location filename="../../src/qml/widgets/currentActivity.qml" line="31"/>
         <source>Class</source>
         <translation>வகுப்பு</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/currentActivity.qml" line="27"/>
+        <location filename="../../src/qml/widgets/currentActivity.qml" line="33"/>
         <source>Activity</source>
         <translation>செய்கைப்பாடு</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/currentActivity.qml" line="28"/>
+        <location filename="../../src/qml/widgets/currentActivity.qml" line="35"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="111"/>
         <source>Take a break</source>
         <translation>ஓய்வு எடுங்கள்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/currentActivity.qml" line="29"/>
+        <location filename="../../src/qml/widgets/currentActivity.qml" line="37"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="125"/>
         <source>Starting soon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/currentActivity.qml" line="30"/>
+        <location filename="../../src/qml/widgets/currentActivity.qml" line="38"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="139"/>
         <source>Nothing right now</source>
         <translation>இப்போது எதுவும் இல்லை</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="12"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="14"/>
         <source>Display content</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="13"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="15"/>
         <source>Choose whether to display the custom title, subject, or alternate between both.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="21"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="23"/>
         <source>Title</source>
         <translation type="unfinished">தலைப்பு</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="22"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="24"/>
         <source>Subject</source>
         <translation type="unfinished">பொருள்</translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="23"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="25"/>
         <source>Alternate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="44"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="46"/>
         <source>Alternate interval</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="45"/>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="47"/>
         <source>Set how often the custom title and subject alternate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="72"/>
+        <source>Custom status texts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="105"/>
+        <source>Break text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="106"/>
+        <source>Text shown during a break.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="119"/>
+        <source>Preparation text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="120"/>
+        <source>Text shown when the next activity is about to start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="133"/>
+        <source>Free time text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/widgets/settings/currentActivity.qml" line="134"/>
+        <source>Text shown when there is nothing scheduled.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
