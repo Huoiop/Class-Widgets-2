@@ -619,9 +619,6 @@ class TextAvoidanceDetector(QObject):
             enabled = False
         enabled = enabled and self._available
         if enabled == self._enabled:
-            # 启用状态没变，但点击透传等子开关可能变了
-            if enabled:
-                self._window.schedule_mask_update()
             return
         self._enabled = enabled
         if not enabled:

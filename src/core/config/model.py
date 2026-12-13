@@ -131,7 +131,6 @@ class HideInteractionsConfig(ConfigBaseModel):
     fully_hide: bool = False  # 完全隐藏：隐藏时不在屏幕边缘残留唤回小条
     text_avoid: bool = False  # 防挡文字淡化
     text_avoid_opacity: float = 0.35  # 被遮挡时的不透明度
-    text_avoid_click_through: bool = False  # 淡化组件点击透传
     no_hide_subjects: list[str] = Field(default_factory=list)  # 永不自动隐藏的课程名称（对所有课表、所有隐藏触发条件生效）
     last_exempt_schedule: str = ""  # “永不自动隐藏”选择器上次查看的课表（仅用于恢复界面状态）
 
